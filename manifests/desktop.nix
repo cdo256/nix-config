@@ -16,13 +16,12 @@
   pkgs.discord
   pkgs.teams-for-linux
 
-  # Broken
-  pkgs.zoom # Screen sharing never worked, but browser sharing did.
+  pkgs.zoom-us # Screen sharing never worked, but browser sharing did.
 
   # Less used
   pkgs.signal-desktop
   pkgs.kdePackages.okular
-  pkgs.xfce.thunar
+  pkgs.thunar
   pkgs.inkscape
   pkgs.gimp
   pkgs.google-chrome

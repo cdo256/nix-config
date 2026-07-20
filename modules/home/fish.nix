@@ -41,7 +41,7 @@ in
       cdo-list-used-nix-pkgs = {
         body = ''
           for pkg in (history | string match -r -a 'nixpkgs#([\w.-]+)' | string replace -r '.*#' "" | sort -u)
-            rg -qF -- "$pkg" ~/.config/mutix; or echo "$pkg"
+            rg -qF -- "$pkg" "$NH_FLAKE"; or echo "$pkg"
           end
         '';
       };
