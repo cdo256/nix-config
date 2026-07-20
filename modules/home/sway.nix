@@ -190,7 +190,7 @@ in
 
           # App specific
           "${super}+${alt}+Shift+v" = "floating toggle";
-          "${super}+Shift+F11" = "fullscreen";
+          "${super}+Shift+F11" = "fullscreen toggle";
           "${super}+Shift+${alt}+z" = "mode resize";
           "${super}+Shift+z" = "splith";
           "${super}+Shift+v" = "splitv";
