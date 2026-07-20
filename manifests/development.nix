@@ -1,6 +1,6 @@
 { pkgs, self', ... }:
 [
-  pkgs.nixfmt-rfc-style
+  pkgs.nixfmt
   pkgs.jq
   pkgs.just
   pkgs.git

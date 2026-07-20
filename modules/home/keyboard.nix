@@ -10,7 +10,8 @@ in
 {
   home.file.".XCompose".source = "${files}/xcompose";
   i18n.inputMethod = {
-    enabled = "fcitx5";
+    enable = true;
+    type = "fcitx5";
     fcitx5.addons = with pkgs; [
       fcitx5-gtk # Crucial for Chrome/Electron
       qt6Packages.fcitx5-configtool

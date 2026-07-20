@@ -3,8 +3,8 @@
     enable = true;
     enableRootSlice = true;
     enableUserSlices = true;
-    extraConfig = {
-      SwapusedLimit = "60%";
+    settings.OOM = {
+      SwapUsedLimit = "60%";
     };
   };
   services.earlyoom = {

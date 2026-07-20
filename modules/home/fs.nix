@@ -13,6 +13,7 @@ in
   xdg.enable = true;
   xdg.userDirs = {
     enable = true;
+    setSessionVariables = true;
     download = "${config.home.homeDirectory}/downloads";
     pictures = "${config.home.homeDirectory}/images";
     templates = "${config.home.homeDirectory}";

@@ -7,9 +7,9 @@
 {
   programs.git = {
     enable = true;
-    userName = config.home.fullName;
-    userEmail = config.home.mainEmail;
-    extraConfig = {
+    settings = {
+      user.name = config.home.fullName;
+      user.email = config.home.mainEmail;
       init.defaultBranch = "main";
       pull.ff = true;
       pull.rebase = "true";
