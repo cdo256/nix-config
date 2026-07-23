@@ -2,6 +2,26 @@
 
 This repo contains my NixOS config, as well as my home-manager configurations. It can be used as a complete NixOS configuration, or on a foreign distribution, for example a server. It contains bootstrap scripts to install Nix, install some basic packages and create and setup a sops key.
 
+
+## Building a system
+
+To build with `nh`, run
+
+```
+nh os build
+```
+
+To install a bootloader run
+
+```
+nh os boot
+```
+To update NixOS generation, run
+
+```
+nh os switch
+```
+
 ## Steps to install on debian
 
 This requires a user account in the `sudo` group with no sudo password (since sudo is being used inside the scripts). It also requires the machine to have a distinct hostname.
