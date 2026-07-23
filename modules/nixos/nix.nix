@@ -1,6 +1,7 @@
-{ config, inputs, ... }:
+{ pkgs, config, inputs, ... }:
 {
   nix = {
+    package = pkgs.lixPackageSets.stable.lix;
     settings = {
       experimental-features = [
         "nix-command"
