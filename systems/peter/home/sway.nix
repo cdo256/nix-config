@@ -10,5 +10,8 @@
         pos = "3840,0";
       };
     };
+    input = {
+      tablet_tool.map_to_output = "DP-2";
+    };
   };
 }
