@@ -18,7 +18,6 @@
             pkgs.gnumake
             pkgs.sops
             pkgs.just
-            inputs.nh.packages.${system}.nh
             pkgs.screen
             pkgs.restic
             self'.packages.python-utils

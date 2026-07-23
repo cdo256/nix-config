@@ -14,7 +14,6 @@
             allowUnsupportedSystem = true;
           };
           overlays = with self.overlays; [
-            nh
             zed-extensions
             mesa
           ];

@@ -51,12 +51,12 @@
       ref = "master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nh = {
-      type = "github";
-      owner = "nix-community";
-      repo = "nh";
-      ref = "master";
-    };
+    #nh = {
+    #  type = "github";
+    #  owner = "nix-community";
+    #  repo = "nh";
+    #  ref = "master";
+    #};
     #secrets = {
     #  url = "path:/home/cdo/.local/secure/mutix";
     #  flake = false;
