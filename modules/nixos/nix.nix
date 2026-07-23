@@ -20,4 +20,40 @@
     mode = "0440";
     restartUnits = [ "nix-daemon.service" ];
   };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+    persistent = true;
+    randomizedDelaySec = "1h";
+  };
+
+  # nix.gc does not reliably find these per-user XDG profiles.
+  systemd.services.prune-cdo-nix-profiles = {
+    description = "Prune old Nix profile generations for cdo";
+
+    # Run immediately before the ordinary Nix garbage collector.
+    before = [ "nix-gc.service" ];
+    requiredBy = [ "nix-gc.service" ];
+
+    path = [ pkgs.nix ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      User = "cdo";
+    };
+
+    script = ''
+      for profile in \
+        /home/cdo/.local/state/nix/profiles/home-manager \
+        /home/cdo/.local/state/nix/profiles/profile
+      do
+        if test -e "$profile"; then
+          nix profile wipe-history \
+            --profile "$profile" \
+            --older-than 14d
+        fi
+      done
+    '';
+  };
 }
