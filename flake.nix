@@ -9,27 +9,20 @@
 
   inputs = {
     nixpkgs = {
+      #url = "path:/home/cdo/src/nixpkgs-mutix";
       type = "github";
       owner = "cdo256";
       repo = "nixpkgs";
       ref = "mutix"; # following nixos-unstable.
     };
-    #lix-module = {
-    #  url = "https://git.lix.systems/lix-project/nixos-module/archive/2.93.3-2.tar.gz";
-    #  #url = "https://git.lix.systems/lix-project/lix/src/branch/main";
-    #  inputs.nixpkgs.follows = "nixpkgs";
-    #};
     flake-parts = {
       type = "github";
       owner = "hercules-ci";
       repo = "flake-parts";
       ref = "main";
     };
-    #home-manager = {
-    #  url = "path:/home/cdo/src/home-manager";
-    #  inputs.nixpkgs.follows = "nixpkgs";
-    #};
     home-manager = {
+      #url = "path:/home/cdo/src/home-manager";
       type = "github";
       owner = "cdo256";
       repo = "home-manager";
@@ -43,11 +36,8 @@
       ref = "master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    #secrets = {
-    #  url = "path:/home/cdo/.local/secure/mutix";
-    #  flake = false;
-    #};
     secrets = {
+      #url = "path:/home/cdo/.local/secure/mutix";
       type = "github";
       owner = "cdo256";
       repo = "private";
@@ -78,12 +68,14 @@
       owner = "cdo256";
       repo = "just-agda";
       ref = "main";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     git-reflection = {
       type = "github";
       owner = "cdo256";
       repo = "git-reflection";
       ref = "main";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 }
