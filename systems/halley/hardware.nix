@@ -49,20 +49,10 @@
   };
 
   swapDevices = [
-    { device = "/dev/disk/by-uuid/1bf70d4e-1e23-4357-b51f-40c34ae2d263"; }
+    { device = "/dev/mapper/swap"; }
   ];
 
-  # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
-  # (the default) this is the recommended approach. When using systemd-networkd it's
-  # still possible to use this option, but it's recommended to use it in conjunction
-  # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
   networking.useDHCP = lib.mkDefault true;
-  # networking.interfaces.enp0s31f6.useDHCP = lib.mkDefault true;
-  # networking.interfaces.wlp3s0.useDHCP = lib.mkDefault true;
-
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }
-#/dev/nvme0n1p1: UUID="26f30444-e729-4254-808d-16e12eec659f" TYPE="crypto_LUKS" PARTUUID="857151df-01"
-#/dev/nvme0n1p2: UUID="1bf70d4e-1e23-4357-b51f-40c34ae2d263" TYPE="crypto_LUKS" PARTUUID="857151df-02"
-#/dev/nvme0n1p3: UUID="DEC1-0E50" BLOCK_SIZE="512" TYPE="vfat" PARTUUID="857151df-03"
