@@ -15,7 +15,6 @@
           };
           overlays = with self.overlays; [
             zed-extensions
-            mesa
           ];
         };
       };
