@@ -65,6 +65,7 @@
     ];
     modules.home = [
       ./home/hyprland.nix
+      ./home/sway.nix
       ./home/waybar.nix
       #inputs.stylix.homeModules.stylix
       #"stylix.nix"
