@@ -8,6 +8,7 @@
 }:
 {
   home-manager = {
+    useUserPackages = true;
     backupCommand = "${pkgs.trash-cli}/bin/trash";
     extraSpecialArgs = {
       inherit
