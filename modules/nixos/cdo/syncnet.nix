@@ -21,7 +21,7 @@ in
       };
     };
   };
-  config =
+  config = lib.mkIf config.services.syncnet.enable (
     let
       folders =
         with config.devices;
@@ -143,5 +143,6 @@ in
           ) folders;
         };
       };
-    };
+    }
+  );
 }
