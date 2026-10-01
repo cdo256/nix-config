@@ -5,6 +5,7 @@
 {
   config = {
     services = {
+      dbus.implementation = "dbus";
       printing.enable = true;
       syncnet.enable = true;
       borgbase.enable = true;
