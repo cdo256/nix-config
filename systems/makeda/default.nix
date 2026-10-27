@@ -32,14 +32,13 @@
       inputs.home-manager.nixosModules.home-manager
       inputs.sops-nix.nixosModules.sops
       "base.nix"
-      "cdo"
+      "cdo/secrets.nix"
       "superuser.nix"
       "system-packages.nix"
       "hm.nix"
       "locale.nix"
       "nix.nix"
       "security.nix"
-      "networking.nix"
       "shell.nix"
       "unfree.nix"
       "borgbase.nix"
@@ -47,7 +46,6 @@
       #"netbird-server.nix"
       "users.nix"
       "fish.nix"
-      "nix-build-server.nix"
       "sshd.nix"
     ];
   };

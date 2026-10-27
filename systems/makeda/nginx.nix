@@ -15,5 +15,8 @@
     acceptTerms = true;
     defaults.email = "christina@octocurious.com";
   };
+  systemd.tmpfiles.rules = [
+    "d /var/www/octocurious 2750 cdo nginx -"
+  ];
   networking.firewall.allowedTCPPorts = [ 80 443 ];
 }
