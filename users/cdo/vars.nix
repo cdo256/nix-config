@@ -16,7 +16,7 @@
             shellPackage = pkgs.fish;
             shell = "${pkgs.fish}/bin/fish";
             editor = "${pkgs.neovim}/bin/nvim";
-            browser = "${pkgs.brave}/bin/brave";
+            browser = "${pkgs.brave}/bin/brave --profile-directory=\"Default\"";
             terminal = "${pkgs.kitty}/bin/kitty";
             desktop = "sway";
             launcher = "${pkgs.wofi}/bin/wofi";
