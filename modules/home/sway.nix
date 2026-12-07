@@ -109,17 +109,6 @@ in
     };
   };
 
-  home.file = {
-    ".config/xdg-desktop-portal-wlr/config" = {
-      text = ''
-        [screencast]
-        max_fps=30
-        chooser_type=simple
-        chooser_cmd=slurp -f %o -or
-      '';
-    };
-  };
-
   programs.swaylock = {
     enable = true;
     settings = {
