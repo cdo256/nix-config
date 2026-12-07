@@ -457,12 +457,10 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1765729542,
-        "narHash": "sha256-BrvXGMrvTuJHEEpKl4m7AIC+IDk+4/NqTukC4LOzQmU=",
-        "owner": "cdo256",
-        "repo": "private",
-        "rev": "79eb736dae2d132337d264e9002217dff6493af8",
-        "type": "github"
+        "lastModified": 1796651347,
+        "narHash": "sha256-UH6ABt3kjCnQ1IEI6Kw0l6NQtHenu9kHlqGvS0wnF8M=",
+        "path": "/home/cdo/.local/secure/mutix",
+        "type": "path"
       },
       "original": {
         "owner": "cdo256",
