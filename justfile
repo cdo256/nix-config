@@ -20,6 +20,33 @@ build-home kind="client" *args=DEFAULT_NH_ARGS:
 switch-home kind="client" *args=DEFAULT_NH_ARGS:
     nh home switch . -c {{kind}} {{args}}
 
+recover-github-token:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    secrets_dir="$HOME/.local/secure/mutix"
+    secrets_file="$secrets_dir/hosts/{{HOST}}.yaml"
+
+    git -C "$secrets_dir" pull
+    nix run nixpkgs#sops -- "$secrets_file"
+
+    nix_config="$(
+        nix run nixpkgs#sops -- decrypt \
+            --extract '["nixos-github-token"]' \
+            "$secrets_file"
+    )"
+
+    NIX_CONFIG="$nix_config" \
+        nh os switch \
+            --override-input secrets "path:$secrets_dir" \
+            --no-write-lock-file
+
+    NIX_CONFIG="$nix_config" \
+        nix flake update secrets \
+            --override-input secrets "path:$secrets_dir"
+
+    just switch
+
 build-vm host=VM *args=DEFAULT_NH_ARGS:
     nh os build-vm -H {{host}} --out-link ./results/vm {{args}}
 
