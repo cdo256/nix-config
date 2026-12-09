@@ -194,30 +194,20 @@ in
 {
   home.packages = [ fcitxInputMode ];
 
+  i18n.inputMethod.fcitx5.settings.inputMethod = {
+    GroupOrder."0" = "Logic";
+    "Groups/0" = {
+      Name = "Logic";
+      "Default Layout" = "us";
+      DefaultIM = "keyboard-us";
+    };
+    "Groups/0/Items/0".Name = "keyboard-us";
+    "Groups/0/Items/1".Name = "logic-unicode";
+    "Groups/0/Items/2".Name = "logic-latex";
+  };
+
   home.file = {
     ".XCompose".source = "${files}/xcompose";
-
-    ".config/fcitx5/profile".text = ''
-      [Groups/0]
-      Name="Logic"
-      Default Layout=us
-      DefaultIM=keyboard-us
-
-      [Groups/0/Items/0]
-      Name=keyboard-us
-      Layout=
-
-      [Groups/0/Items/1]
-      Name=logic-unicode
-      Layout=
-
-      [Groups/0/Items/2]
-      Name=logic-latex
-      Layout=
-
-      [GroupOrder]
-      0="Logic"
-    '';
 
     ".local/share/fcitx5/inputmethod/logic-unicode.conf".source = unicodeInputMethod;
     ".local/share/fcitx5/inputmethod/logic-latex.conf".source = latexInputMethod;
