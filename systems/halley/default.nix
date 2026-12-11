@@ -50,6 +50,7 @@
       "video.nix"
       "vpn.nix"
       "unfree.nix"
+      "steam.nix"
       "borgbase.nix"
       "sway.nix"
       "oom.nix"
