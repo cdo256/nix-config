@@ -15,6 +15,7 @@ let
   brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl";
   playerctl = "${pkgs.playerctl}/bin/playerctl";
   batsignal = "${pkgs.batsignal}/bin/batsignal";
+  udiskie-umount = "${pkgs.udiskie}/bin/udiskie-umount";
   menu = "${defaults.launcher} -S run";
   swaymsg = "${pkgs.sway}/bin/swaymsg";
 
@@ -175,6 +176,7 @@ in
           "${super}+Shift+f" = "exec ${defaults.browser}";
           "${super}+Shift+e" = "exec ${defaults.fileManager}";
           "${super}+Shift+w" = "exec ${defaults.emailProgram}";
+          "${super}+Shift+u" = "exec ${udiskie-umount} -a";
           "${super}+r" = "exec ${menu}";
 
           # App specific
