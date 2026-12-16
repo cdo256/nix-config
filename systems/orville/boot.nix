@@ -1,9 +1,13 @@
 {
   boot.loader = {
-    systemd-boot.enable = true;
+    systemd-boot.enable = false;
     efi = {
-      efiSysMountPoint = "/efi";
       canTouchEfiVariables = false;
+    };
+    grub = {
+      enable = true;
+      device = "nodev";
+      efiSupport = false;
     };
   };
 }
