@@ -1,6 +1,6 @@
 # SOPS_FILE := "./secrets/secretes.yaml"
 VM := "vm1"
-HOST := `hostname`
+HOST := env_var_or_default("HOST", `hostname`)
 USER := "$USER"
 EMAIL := 'cdo@mutix.org'
 DEFAULT_NH_ARGS := "--quiet --no-nom"
@@ -110,7 +110,7 @@ git-auth:
 clone-private:
     gh auth setup-git
     mkdir -p ~/.local/secure/
-    gh repo clone cdo256/private ~/.local/secure/mutix
+    if [[ -d ~/.local/secure/mutix/.git ]]; then git -C ~/.local/secure/mutix pull; else gh repo clone cdo256/private ~/.local/secure/mutix; fi
 
 bootstrap:
     just git-auth
