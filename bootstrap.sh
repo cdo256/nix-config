@@ -43,13 +43,5 @@ source /etc/profile.d/nix.sh
 
 [[ -e ~/.profile ]] && source ~/.profile
 
-nix-env -i direnv
-nix-env -i nh
-nix-env -i sops
-nix-env -i just
-nix-env -i yq
-nix-env -i screen
-# For terminfo
-nix-env -i kitty
+nix-env -f '<nixpkgs>' -iA direnv nh sops just yq screen kitty vim gh git
 direnv allow
-
