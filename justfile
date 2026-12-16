@@ -16,6 +16,9 @@ build host=HOST *args=DEFAULT_NH_ARGS:
 switch host=HOST *args=DEFAULT_NH_ARGS:
     nh os switch . -H {{host}} {{args}}
 
+switch-local-secrets host=HOST *args=DEFAULT_NH_ARGS:
+    nh os switch . -H {{host}} --override-input secrets "path:{{SECRETS_DIR}}" --no-write-lock-file {{args}}
+
 build-home kind="client" *args=DEFAULT_NH_ARGS:
     nh home build . -c {{kind}} --out-link ./results/home {{args}}
 
