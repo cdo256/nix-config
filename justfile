@@ -84,7 +84,7 @@ add-sops-key: generate-age-key
         exit 1
     fi
     sed -i "/^keys:/a\\  - &{{HOST}} $AGE_KEY" {{SOPS_FILE}}
-    sed -i "/^      - age:/a\\          - *{{HOST}}" {{SOPS_FILE}}
+    sed -i "/^[[:space:]]*-[[:space:]]*age:[[:space:]]*$/a\\          - *{{HOST}}" {{SOPS_FILE}}
 
 add-user-sops-key: generate-user-age-key
     #!/usr/bin/env -S bash -x
@@ -94,7 +94,7 @@ add-user-sops-key: generate-user-age-key
         exit 1
     fi
     sed -i "/^keys:/a\\  - &{{HOST}}_user $USER_AGE_KEY" {{SOPS_FILE}}
-    sed -i "/^      - age:/a\\          - *{{HOST}}_user" {{SOPS_FILE}}
+    sed -i "/^[[:space:]]*-[[:space:]]*age:[[:space:]]*$/a\\          - *{{HOST}}_user" {{SOPS_FILE}}
 
 try-add-sops-key:
     -! grep {{HOST}} {{SOPS_FILE}} && just add-sops-key
