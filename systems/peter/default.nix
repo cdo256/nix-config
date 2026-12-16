@@ -52,7 +52,7 @@
       "vpn.nix"
       "unfree.nix"
       "steam.nix"
-      #"dolphin.nix"
+      "dolphin.nix"
       "sway.nix"
       "oom.nix"
       #"netbird-client.nix"
