@@ -3,7 +3,7 @@
   ...
 }:
 {
-  flake.systems.halley = {
+  flake.systems.orville = {
     type = "laptop";
     hostname = "orville";
     arch = "x86_64-linux";

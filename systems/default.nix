@@ -14,6 +14,7 @@ in
 {
   imports = [
     ./halley
+    ./orville
     ./peter
     ./makeda
     ./vm2
