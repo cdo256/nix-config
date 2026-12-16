@@ -4,6 +4,7 @@ HOST := env_var_or_default("HOST", `hostname`)
 USER := "$USER"
 EMAIL := 'cdo@mutix.org'
 DEFAULT_NH_ARGS := "--quiet --no-nom"
+SECRETS_DIR := "/home/cdo/.local/secure/mutix"
 SOPS_FILE := "/home/cdo/.local/secure/mutix/.sops.yaml"
 
 default:
@@ -20,6 +21,9 @@ build-home kind="client" *args=DEFAULT_NH_ARGS:
 
 switch-home kind="client" *args=DEFAULT_NH_ARGS:
     nh home switch . -c {{kind}} {{args}}
+
+generate-hardware-config host=HOST:
+    sudo nixos-generate-config --show-hardware-config > systems/{{host}}/hardware.nix
 
 recover-github-token:
     #!/usr/bin/env bash
@@ -100,9 +104,22 @@ try-add-sops-key:
     -! grep {{HOST}} {{SOPS_FILE}} && just add-sops-key
 
 add-age-key-to-secrets key:
-    sops -r -i --add-age {{key}} secrets/secrets.yaml
-    git add secrets
-    git commit -m "Add {{HOST}} key to secrets.yaml."
+    #!/usr/bin/env bash
+    set -euo pipefail
+    secrets_file="{{SECRETS_DIR}}/hosts/{{HOST}}.yaml"
+    mkdir -p "$(dirname "$secrets_file")"
+    if [[ -e "$secrets_file" ]]; then
+        sops -r -i --add-age "{{key}}" "$secrets_file"
+    else
+        temporary_file="$(mktemp "${secrets_file}.XXXXXX")"
+        trap 'rm -f "$temporary_file"' EXIT
+        printf '{}\n' | sops --encrypt --input-type yaml --output-type yaml --age "{{key}}" /dev/stdin >"$temporary_file"
+        mv "$temporary_file" "$secrets_file"
+        trap - EXIT
+    fi
+    git -C "{{SECRETS_DIR}}" add "hosts/{{HOST}}.yaml"
+    git -C "{{SECRETS_DIR}}" commit -m "Add {{HOST}} key to hosts/{{HOST}}.yaml."
+    git -C "{{SECRETS_DIR}}" push
 
 git-auth:
     gh auth login --git-protocol https --web
