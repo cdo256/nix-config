@@ -19,11 +19,11 @@
     ];
     packages.home = [
       "base.nix"
-      #"desktop.nix"
-      #"development.nix"
-      #"terminal.nix"
-      #"sysadmin.nix"
-      #"games.nix"
+      "desktop.nix"
+      "development.nix"
+      "terminal.nix"
+      "sysadmin.nix"
+      "games.nix"
     ];
     modules.nixos = [
       ./nixos.nix
@@ -34,42 +34,40 @@
       inputs.stylix.nixosModules.stylix
       "base.nix"
       "cdo"
-      #"dolphin.nix"
-      #"superuser.nix"
-      #"system-packages.nix"
-      #"laptop.nix"
-      #"hm.nix"
-      #"fonts.nix"
-      #"locale.nix"
-      #"nix.nix"
-      #"security.nix"
-      #"networking.nix"
-      #"shell.nix"
-      #"xserver.nix"
-      #"graphical.nix"
-      #"video.nix"
-      #"vpn.nix"
-      #"unfree.nix"
-      #"steam.nix"
+      "dolphin.nix"
+      "superuser.nix"
+      "system-packages.nix"
+      "laptop.nix"
+      "hm.nix"
+      "fonts.nix"
+      "locale.nix"
+      "nix.nix"
+      "security.nix"
+      "networking.nix"
+      "shell.nix"
+      "xserver.nix"
+      "graphical.nix"
+      "video.nix"
+      "vpn.nix"
+      "unfree.nix"
+      "steam.nix"
       #"borgbase.nix"
-      #"sway.nix"
-      #"oom.nix"
-      #"users.nix"
-      #"fish.nix"
-      #"stylix.nix"
-      #"gnome.nix"
-      #"yubikey.nix"
-      #"keyboard.nix"
-      ##"lan-mouse.nix"
-      #"docker.nix"
-      #./keyd.nix
+      "sway.nix"
+      "oom.nix"
+      "users.nix"
+      "fish.nix"
+      "stylix.nix"
+      "gnome.nix"
+      "yubikey.nix"
+      "keyboard.nix"
+      #"lan-mouse.nix"
+      "docker.nix"
+      ./keyd.nix
     ];
     modules.home = [
-      #./home/hyprland.nix
-      #./home/sway.nix
-      #./home/waybar.nix
-      #inputs.stylix.homeModules.stylix
-      #"stylix.nix"
+      ./home/hyprland.nix
+      ./home/sway.nix
+      ./home/waybar.nix
     ];
   };
 }
