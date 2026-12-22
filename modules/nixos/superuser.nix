@@ -10,6 +10,7 @@
       "video"
       "audio"
       "docker"
+      "www"
     ];
     openssh.authorizedKeys.keyFiles = config.devices.commonKeys;
   };
