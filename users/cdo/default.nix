@@ -22,8 +22,9 @@ let
     "packages.nix"
     "readline.nix"
     "ranger.nix"
-    "sops.nix"
-    "keyboard.nix"
+     "sops.nix"
+     "stylix.nix"
+     "keyboard.nix"
   ]
   ++ (
     if args.graphical then
