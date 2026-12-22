@@ -6,5 +6,4 @@
   pkgs.sops
   pkgs.age-plugin-yubikey
   pkgs.yubikey-agent
-  pkgs.docker
 ]
