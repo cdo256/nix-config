@@ -13,8 +13,19 @@
             allowUnfree = true;
             allowUnsupportedSystem = true;
           };
-          overlays = with self.overlays; [
-            zed-extensions
+          overlays = [
+            self.overlays.zed-extensions
+            (
+              final: prev:
+              let
+                bitwardenPkgs = inputs.nixpkgs-bitwarden.legacyPackages.${system};
+              in
+              {
+                bitwarden-cli = bitwardenPkgs.bitwarden-cli;
+                bitwarden-desktop = bitwardenPkgs.bitwarden-desktop;
+                bitwarden-menu = bitwardenPkgs.bitwarden-menu;
+              }
+            )
           ];
         };
       };

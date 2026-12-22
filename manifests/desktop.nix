@@ -2,6 +2,8 @@
 [
   pkgs.thunderbird
   pkgs.keepassxc
+  pkgs.bitwarden-desktop
+  pkgs.bitwarden-menu
   pkgs.kitty
   pkgs.obs-studio
   pkgs.ffmpeg_7-full
@@ -10,7 +12,6 @@
   pkgs.xdg-desktop-portal
   pkgs.obsidian
   #pkgs.anki
-  pkgs.zotero # Reference manager
   pkgs.ncpamixer
   pkgs.pavucontrol
   pkgs.discord

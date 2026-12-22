@@ -176,8 +176,9 @@ in
           "${super}+Shift+f" = "exec ${defaults.browser}";
           "${super}+Shift+e" = "exec ${defaults.fileManager}";
           "${super}+Shift+w" = "exec ${defaults.emailProgram}";
-          "${super}+Shift+u" = "exec ${udiskie-umount} -a";
-          "${super}+r" = "exec ${menu}";
+           "${super}+Shift+u" = "exec ${udiskie-umount} -a";
+           "${super}+Shift+b" = "exec ${lib.getExe pkgs.bitwarden-menu}";
+           "${super}+r" = "exec ${menu}";
 
           # App specific
           "${super}+${alt}+Shift+v" = "floating toggle";

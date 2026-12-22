@@ -11,10 +11,12 @@
     nixpkgs = {
       #url = "path:/home/cdo/src/nixpkgs-mutix";
       type = "github";
-      owner = "cdo256";
+      owner = "NixOS";
       repo = "nixpkgs";
-      ref = "mutix"; # following nixos-unstable.
+      ref = "nixos-unstable";
+      #ref = "mutix"; # following nixos-unstable.
     };
+    nixpkgs-bitwarden.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts = {
       type = "github";
       owner = "hercules-ci";
@@ -24,9 +26,9 @@
     home-manager = {
       #url = "path:/home/cdo/src/home-manager";
       type = "github";
-      owner = "cdo256";
+      owner = "nix-community";
       repo = "home-manager";
-      ref = "mutix";
+      #ref = "nixos-unsable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sops-nix = {
@@ -37,12 +39,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     secrets = {
-      #url = "path:/home/cdo/.local/secure/mutix";
-      type = "github";
-      owner = "cdo256";
-      repo = "private";
-      ref = "main";
-      flake = false;
+      url = "path:/home/cdo/.local/secure/mutix";
+      #type = "github";
+      #owner = "cdo256";
+      #repo = "private";
+      #ref = "main";
+      #flake = false;
     };
     stylix = {
       type = "github";

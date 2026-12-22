@@ -1,6 +1,7 @@
 { pkgs, ... }:
 [
   pkgs.trash-cli
+  pkgs.bitwarden-cli
   pkgs.moreutils
   pkgs.just
   pkgs.direnv
