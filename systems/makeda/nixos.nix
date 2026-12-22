@@ -36,4 +36,6 @@
       upper = "05:00";
     };
   };
+  users.groups.www = {};
+  users.users.cdo.extraGroups = ["www"];
 }

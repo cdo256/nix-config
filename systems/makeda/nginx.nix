@@ -7,7 +7,7 @@
       root = "/var/www/octocurious";
       
       locations."/" = {
-        tryFiles = "$uri $uri/ =404";
+        tryFiles = "$uri $uri/ $uri.html =404";
       };
     };
   };
