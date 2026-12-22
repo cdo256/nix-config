@@ -17,7 +17,7 @@
         initialPassword = lib.mkForce null;
       };
       cdo = {
-        extraGroups = [ "nginx" ];
+        extraGroups = [ "www" "nginx" ];
         hashedPassword = "!";
         initialPassword = lib.mkForce null;
       };
@@ -37,5 +37,4 @@
     };
   };
   users.groups.www = {};
-  users.users.cdo.extraGroups = ["www"];
 }
