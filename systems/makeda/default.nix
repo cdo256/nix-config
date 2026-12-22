@@ -49,4 +49,14 @@
       "sshd.nix"
     ];
   };
+
+  flake.deploy.nodes.makeda = {
+    hostname = "makeda";
+    sshUser = "cdo";
+    profiles.system = {
+      user = "root";
+      path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos 
+      	self.nixosConfigurations.makeda;
+    };
+  };
 }

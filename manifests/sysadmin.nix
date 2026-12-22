@@ -23,6 +23,7 @@
   pkgs.sysstat
   pkgs.inetutils
   pkgs.nh
+  self'.packages.deploy-rs
   pkgs.isd
   pkgs.nettools
   pkgs.arp-scan

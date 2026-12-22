@@ -23,6 +23,7 @@
       repo = "flake-parts";
       ref = "main";
     };
+    deploy-rs.url = "github:serokell/deploy-rs";
     home-manager = {
       #url = "path:/home/cdo/src/home-manager";
       type = "github";

@@ -9,6 +9,7 @@
     {
       packages = {
         home-manager = inputs.home-manager.packages.${system}.default;
+        deploy-rs = inputs.deploy-rs.packages.${system}.deploy-rs;
         files = pkgs.callPackage ./files.nix { };
         python-utils = pkgs.callPackage ./python-utils { };
         sc-im = pkgs.sc-im.overrideAttrs { xlsSupport = true; };
