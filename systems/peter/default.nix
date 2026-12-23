@@ -69,6 +69,7 @@
     modules.home = [
       ./home/sway.nix
       "rclone.nix"
+      inputs.stylix.homeModules.stylix
     ];
   };
 }

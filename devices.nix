@@ -33,6 +33,12 @@ let
       type = "laptop";
       sshKeyFile = flake + "/files/keys/halley.pub";
     };
+    orville = {
+      name = "orville";
+      syncthingId = "";
+      type = "laptop";
+      sshKeyFile = flake + "/files/keys/orville.pub";
+    };
     vm1 = {
       name = "vm1";
       type = "vm";
@@ -61,12 +67,14 @@ in
       #machines.isaac
       machines.peter
       machines.halley
+      machines.orville
     ];
     nixosDevices = [
       machines.makeda
       #machines.isaac
       machines.peter
       machines.halley
+      machines.orville
     ];
     androidDevices = [
       machines.s9
@@ -80,16 +88,19 @@ in
       machines.halley
       machines.s9
       machines.a34
+      machines.orville
     ];
     pcs = [
       machines.peter
       #machines.isaac
       machines.halley
+      machines.orville
     ];
     commonKeys = [
       machines.halley.sshKeyFile
       machines.peter.sshKeyFile
       machines.makeda.sshKeyFile
+      machines.orville.sshKeyFile
     ];
   };
 }
