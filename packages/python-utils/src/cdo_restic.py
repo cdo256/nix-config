@@ -13,7 +13,7 @@ def eprint(*args, **kwargs):
 def get_machine_secrets(file):
     try:
         result = subprocess.run(
-            ["sops", "--decrypt", secrets_path],
+            ["sops", "--decrypt", file],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -47,7 +47,7 @@ def main():
     args = parser.parse_args()
 
     default_secrets_path = (
-        f"{os.environ["HOME"]}/.local/secure/mutix/hosts/{machine}.yaml"
+        f"{os.environ["HOME"]}/.local/secure/mutix/hosts/{args.machine}.yaml"
     )
     secrets_path = Path(os.environ.get("MUTIX_SECRETS_PATH", default_secrets_path))
     url, password = get_machine_secrets(secrets_path)
