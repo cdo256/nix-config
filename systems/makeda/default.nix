@@ -47,6 +47,7 @@
       "users.nix"
       "fish.nix"
       "sshd.nix"
+      "networking.nix"
     ];
     modules.home = [
       inputs.stylix.homeModules.stylix
