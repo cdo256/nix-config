@@ -18,7 +18,6 @@ let
     "git.nix"
     "jujutsu.nix"
     "opencode.nix"
-    "onedrive.nix"
     "packages.nix"
     "readline.nix"
     "ranger.nix"
