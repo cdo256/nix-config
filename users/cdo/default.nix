@@ -10,7 +10,6 @@ let
     ./vars.nix
     ./email.nix
     inputs.sops-nix.homeManagerModules.sops
-    inputs.stylix.homeModules.stylix
     "vars.nix"
     "base.nix"
     "direnv.nix"

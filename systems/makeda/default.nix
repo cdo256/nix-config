@@ -48,6 +48,9 @@
       "fish.nix"
       "sshd.nix"
     ];
+    modules.home = [
+      inputs.stylix.homeModules.stylix
+    ];
   };
 
   flake.deploy.nodes.makeda = {
