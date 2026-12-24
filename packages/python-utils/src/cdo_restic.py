@@ -10,6 +10,30 @@ def eprint(*args, **kwargs):
     return print(*args, **kwargs, file=sys.stderr)
 
 
+def run_system_backup():
+    service = "restic-backups-borgbase.service"
+    journal = subprocess.Popen(
+        [
+            "sudo",
+            "journalctl",
+            "--follow",
+            "--unit",
+            service,
+            "--lines",
+            "0",
+            "--no-pager",
+            "--output",
+            "cat",
+        ]
+    )
+    try:
+        proc = subprocess.run(["sudo", "systemctl", "start", "--wait", service])
+        return proc.returncode
+    finally:
+        journal.terminate()
+        journal.wait()
+
+
 def get_machine_secrets(file):
     try:
         result = subprocess.run(
@@ -35,6 +59,14 @@ def get_machine_secrets(file):
 
 
 def main():
+    if (
+        sys.argv[1:] == ["backup-system"]
+        or len(sys.argv) == 4
+        and sys.argv[1] == "backup-system"
+        and sys.argv[2] in ("-m", "--machine")
+    ):
+        sys.exit(run_system_backup())
+
     parser = argparse.ArgumentParser(
         description="Restic wrapper with SOPS-managed secrets"
     )
@@ -46,6 +78,10 @@ def main():
     )
     args = parser.parse_args()
 
+    restic_args = args.restic_args
+    if restic_args and restic_args[0] == "--":
+        restic_args = restic_args[1:]
+
     default_secrets_path = (
         f"{os.environ["HOME"]}/.local/secure/mutix/hosts/{args.machine}.yaml"
     )
@@ -55,10 +91,6 @@ def main():
     env = os.environ.copy()
     env["RESTIC_REPOSITORY"] = url
     env["RESTIC_PASSWORD"] = password
-
-    restic_args = args.restic_args
-    if restic_args and restic_args[0] == "--":
-        restic_args = restic_args[1:]
 
     try:
         proc = subprocess.run(["restic"] + restic_args, env=env)

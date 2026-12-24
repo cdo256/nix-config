@@ -40,6 +40,7 @@ in
         in
         [
           "--exclude-file=${ignoreFile}"
+          "--progress"
         ];
       pruneOpts = [
         "--keep-daily 7"
