@@ -2,6 +2,18 @@
 {
   nix = {
     package = pkgs.lixPackageSets.stable.lix;
+    distributedBuilds = true;
+    buildMachines = [
+      {
+        hostName = "eu.nixbuild.net";
+        system = "x86_64-linux";
+        maxJobs = 100;
+        supportedFeatures = [
+          "benchmark"
+          "big-parallel"
+        ];
+      }
+    ];
     settings = {
       experimental-features = [
         "nix-command"
@@ -11,7 +23,18 @@
     };
     extraOptions = ''
       !include ${config.sops.secrets.nixos-github-token.path}
+      '';
+  };
+  programs.ssh = {
+    extraConfig = ''
+      Host eu.nixbuild.net
+        ServerAliveInterval 60
+        IdentityFile /etc/nix/nixbuild-key
     '';
+    knownHosts.nixbuild = {
+      hostNames = [ "eu.nixbuild.net" ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM";
+    };
   };
   sops.secrets.nixos-github-token = {
     sopsFile = "${inputs.secrets}/hosts/${config.networking.hostName}.yaml";

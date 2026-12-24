@@ -64,6 +64,26 @@ run-vm host=VM: build-vm
 generate-ssh-key:
     -! stat ~/.ssh/id_ed25519 && ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N '' -C {{EMAIL}}
 
+generate-nixbuild-key:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    key_file=/etc/nix/nixbuild-key
+
+    if [[ -e "$key_file" || -e "$key_file.pub" ]]; then
+        echo "Refusing to overwrite existing nixbuild.net key at $key_file" >&2
+        exit 1
+    fi
+
+    sudo install -d -m 0755 /etc/nix
+    sudo ssh-keygen -t ed25519 -f "$key_file" -N '' -C nixbuild.net
+    sudo chmod 0600 "$key_file"
+    sudo chmod 0644 "$key_file.pub"
+    echo "Register this public key with nixbuild.net:"
+    sudo cat "$key_file.pub"
+
+test-nixbuild:
+    sudo nix store ping --store ssh-ng://eu.nixbuild.net
+
 generate-age-key: generate-ssh-key
     #!/usr/bin/env -S bash -x
     sudo mkdir -p /etc/sops/age/
