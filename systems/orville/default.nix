@@ -51,7 +51,7 @@
       "vpn.nix"
       "unfree.nix"
       "steam.nix"
-      #"borgbase.nix"
+      "borgbase.nix"
       "sway.nix"
       "oom.nix"
       "users.nix"
