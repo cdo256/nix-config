@@ -29,7 +29,7 @@
         home = "/var/lib/ai-runner";
         createHome = true;
         isSystemUser = true;
-        shell = pkgs.nologin;
+        shell = "${pkgs.shadow}/bin/nologin";
         hashedPassword = "!";
       };
       root = {
