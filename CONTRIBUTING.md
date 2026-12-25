@@ -99,6 +99,11 @@ Commit prefixes map directly to repository structure:
 
 When changes span multiple directories, choose the most significant or use the broader scope without the second level (e.g., just `nixos: Fix warnings`).
 
+## Commit Discipline
+
+Commit every repository change immediately after making it. Do not leave changes
+uncommitted while proceeding to the next change.
+
 # Development Guide
 
 ## Module System Architecture
