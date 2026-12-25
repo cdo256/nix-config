@@ -16,6 +16,23 @@ let
   playerctl = "${pkgs.playerctl}/bin/playerctl";
   batsignal = "${pkgs.batsignal}/bin/batsignal";
   udiskie-umount = "${pkgs.udiskie}/bin/udiskie-umount";
+  bitwarden-menu = writeShellScriptBin "bitwarden-menu-wofi" ''
+    config="$HOME/.config/bwm/config.ini"
+    ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$config")"
+
+    if [ ! -f "$config" ]; then
+      ${pkgs.coreutils}/bin/cat >"$config" <<'EOF'
+[dmenu]
+dmenu_command = wofi
+EOF
+    else
+      ${pkgs.gnused}/bin/sed -i \
+        '/^\[dmenu\]/,/^\[/ s/^dmenu_command[[:space:]]*=.*/dmenu_command = wofi/' \
+        "$config"
+    fi
+
+    exec ${lib.getExe pkgs.bitwarden-menu} "$@"
+  '';
   menu = "${defaults.launcher} -S run";
   swaymsg = "${pkgs.sway}/bin/swaymsg";
 
@@ -176,8 +193,8 @@ in
           "${super}+Shift+f" = "exec ${defaults.browser}";
           "${super}+Shift+e" = "exec ${defaults.fileManager}";
           "${super}+Shift+w" = "exec ${defaults.emailProgram}";
-           "${super}+Shift+u" = "exec ${udiskie-umount} -a";
-           "${super}+Shift+b" = "exec ${lib.getExe pkgs.bitwarden-menu}";
+          "${super}+Shift+u" = "exec ${udiskie-umount} -a";
+          "${super}+Shift+b" = "exec ${bitwarden-menu}/bin/bitwarden-menu-wofi";
            "${super}+r" = "exec ${menu}";
 
           # App specific
