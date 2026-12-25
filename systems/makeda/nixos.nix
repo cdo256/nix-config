@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 {
   services = {
     borgbase.enable = true;
@@ -21,7 +21,17 @@
 
   users = {
     mutableUsers = false;
+    groups.ai-runner = {};
     users = {
+      ai-runner = {
+        description = "Unprivileged AI service account";
+        group = "ai-runner";
+        home = "/var/lib/ai-runner";
+        createHome = true;
+        isSystemUser = true;
+        shell = pkgs.nologin;
+        hashedPassword = "!";
+      };
       root = {
         hashedPassword = "!";
         initialPassword = lib.mkForce null;
