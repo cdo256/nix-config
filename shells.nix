@@ -51,7 +51,7 @@
               ps.standard-library
             ]))
             pkgs.lean4
-            pkgs.texlive.combined.scheme-small
+            pkgs.texliveSmall
             pkgs.python3
             pkgs.uv
             pkgs.ruff
