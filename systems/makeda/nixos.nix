@@ -2,11 +2,21 @@
 {
   services = {
     borgbase.enable = true;
+    # Makeda is managed over Tailscale; do not expose SSH or Tailscale's
+    # optional direct-connection port on its public interface.
+    openssh.openFirewall = false;
+    tailscale.openFirewall = false;
     openssh.settings = {
       AuthenticationMethods = "publickey";
       KbdInteractiveAuthentication = false;
       PasswordAuthentication = lib.mkForce false;
     };
+  };
+
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [];
+    allowedUDPPorts = [];
   };
 
   users = {
