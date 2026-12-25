@@ -45,6 +45,24 @@
               echo "Development mode with your source tree available"
             '';
           };
+        research = pkgs.mkShell {
+          packages = [
+            (pkgs.agda.withPackages (ps: [
+              ps.standard-library
+            ]))
+            pkgs.lean4
+            pkgs.texlive.combined.scheme-small
+            pkgs.python3
+            pkgs.uv
+            pkgs.ruff
+            pkgs.pyright
+            pkgs.git
+            pkgs.git-lfs
+          ];
+          shellHook = ''
+            echo "Research environment: Agda, Lean/Lake, LaTeX, and Python"
+          '';
+        };
       };
     };
 }
