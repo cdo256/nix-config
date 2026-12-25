@@ -28,6 +28,7 @@
       ./nixos.nix
       ./hardware.nix
       ./boot.nix
+      ./incus.nix
       #./nginx.nix
       inputs.home-manager.nixosModules.home-manager
       inputs.sops-nix.nixosModules.sops
