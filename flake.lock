@@ -578,8 +578,8 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1797906189,
-        "narHash": "sha256-MPOaxIb814KJ8VUbBoIR2P6pY2nrB/t6UBlvv5S+/g0=",
+        "lastModified": 1798234449,
+        "narHash": "sha256-csqsQI5ZmUD2Y9P95L8j+8BSPvhNLEIbJQAvKQm5xIc=",
         "path": "/home/cdo/.local/secure/mutix",
         "type": "path"
       },
