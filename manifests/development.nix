@@ -4,6 +4,7 @@
   pkgs.jq
   pkgs.just
   pkgs.git
+  pkgs.git-lfs
   pkgs.lazygit
   pkgs.git-imerge
   pkgs.git-filter-repo
