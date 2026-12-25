@@ -52,6 +52,7 @@
             ]))
             pkgs.lean4
             pkgs.texliveSmall
+            pkgs.texlivePackages.latexmk
             pkgs.python3
             pkgs.uv
             pkgs.ruff
