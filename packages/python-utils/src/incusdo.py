@@ -121,7 +121,7 @@ def restore_home_data(instance: str, user: str, archive) -> None:
         "exec",
         instance,
         "--",
-        "chown",
+        "/run/current-system/sw/bin/chown",
         "-R",
         f"{user}:{user}",
         f"/home/{user}/src",
@@ -186,6 +186,63 @@ def update_instance(
     return 0
 
 
+def recover_instance(
+    backup: Path,
+    instance: str,
+    *,
+    user: str,
+) -> int:
+    backup = backup.expanduser().resolve()
+    if not backup.is_file():
+        raise FileNotFoundError(f"Backup not found: {backup}")
+
+    recovery = f"{instance}-recovery-{os.getpid()}"
+    was_running = instance_running(instance)
+    if was_running:
+        incus("stop", instance)
+
+    imported = False
+    recovery_running = False
+    archive_fd, archive_name = tempfile.mkstemp(
+        prefix=f"{instance}-recover-", suffix=".tar.gz"
+    )
+    os.close(archive_fd)
+    archive = Path(archive_name)
+    try:
+        incus("import", str(backup), recovery)
+        imported = True
+        incus("start", recovery)
+        recovery_running = True
+        with archive.open("wb") as output:
+            home_data_archive(recovery, user, output)
+        incus("stop", recovery)
+        recovery_running = False
+
+        incus("start", instance)
+        try:
+            with archive.open("rb") as source:
+                restore_home_data(instance, user, source)
+        finally:
+            if not was_running:
+                incus("stop", instance)
+
+        incus("delete", recovery)
+        imported = False
+        print(f"Recovered {instance} from {backup}")
+        return 0
+    finally:
+        archive.unlink(missing_ok=True)
+        if recovery_running:
+            incus("stop", recovery)
+        if imported:
+            print(
+                f"Recovery instance retained for inspection: {recovery}",
+                file=sys.stderr,
+            )
+        elif was_running and not instance_running(instance):
+            incus("start", instance)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="incusdo",
@@ -202,6 +259,14 @@ def build_parser() -> argparse.ArgumentParser:
     restore.add_argument("instance", nargs="?")
     restore.add_argument("-s", "--storage", default=None)
 
+    recover = subparsers.add_parser(
+        "recover",
+        help="Restore mutable workspace data from a full backup",
+    )
+    recover.add_argument("backup", type=Path)
+    recover.add_argument("instance")
+    recover.add_argument("--user", default="cdo")
+
     update = subparsers.add_parser(
         "update",
         help="Rebuild an instance from an image while preserving workspace data",
@@ -211,35 +276,3 @@ def build_parser() -> argparse.ArgumentParser:
     update.add_argument("--user", default="cdo")
     update.add_argument("-o", "--backup", type=Path, dest="backup_path")
     update.add_argument("--yes", action="store_true", help="Confirm root-disk replacement")
-
-    return parser
-
-
-def main(argv=None) -> int:
-    args = build_parser().parse_args(argv)
-    try:
-        if args.command == "backup":
-            backup_instance(args.instance, args.output or default_backup_path(args.instance))
-        elif args.command == "restore":
-            command = ["import", str(args.backup)]
-            if args.instance:
-                command.append(args.instance)
-            if args.storage:
-                command.extend(["--storage", args.storage])
-            incus(*command)
-        elif args.command == "update":
-            return update_instance(
-                args.image,
-                args.instance,
-                user=args.user,
-                backup_path=args.backup_path,
-                yes=args.yes,
-            )
-    except (FileExistsError, RuntimeError, json.JSONDecodeError, OSError) as error:
-        print(f"incusdo: {error}", file=sys.stderr)
-        return getattr(error, "returncode", 1) or 1
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
