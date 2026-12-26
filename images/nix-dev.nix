@@ -66,8 +66,9 @@ in
     };
   };
 
-  # Home Manager activation requires a daemon. Install the complete generated
-  # file tree directly, leaving the guest free to use Nix without one.
+  # Home Manager activation is installed directly because the image already
+  # contains its generated files. The guest still runs its own Nix daemon for
+  # project flakes and direnv; no host Nix socket is exposed.
   systemd.services.home-manager-cdo.enable = false;
   systemd.services.install-home-manager-cdo = {
     description = "Install the cdo Home Manager file tree";
@@ -85,7 +86,7 @@ in
   };
 
   nix = {
-    daemon.enable = false;
+    daemon.enable = true;
     settings.experimental-features = [
       "nix-command"
       "flakes"
