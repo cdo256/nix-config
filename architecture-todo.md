@@ -45,27 +45,30 @@
 - Initial AI direction: run orchestration and agents on Makeda using hosted model APIs; local GPU inference is not planned for the first phase.
 
 ## 2. Portable Incus research workspaces
-> **Current status:** Incus, nftables, preseed, storage, and profiles are implemented and locally built, but not deployed to Makeda.
+> **Current status:** Makeda's Incus configuration and the first `nix-dev` image build locally. The image has not been imported or boot-tested, and no host configuration has been deployed.
 
 ### Phase 0 — host and policy preparation
 
 - [x] Enable Incus declaratively in Makeda's NixOS configuration.
   - Prepared in `systems/makeda/incus.nix` and imported by Makeda.
-  - Commit: `37bc8dd`.
-  - Local NixOS system build passed with Incus, nftables, preseed, storage, and profile units.
-  - Not deployed pending review.
-- [ ] Keep the image recipe, Incus profiles, host networking, and deployment policy in version control.
-- [ ] Configure Incus on Makeda with a dedicated storage pool and private bridge.
+  - Commits: `37bc8dd`, `3a68dc4`, `4c70523`.
+  - Full Makeda NixOS build passed locally with Incus, nftables and preseed.
+- [x] Version the image recipe and Makeda's Incus profile, networking and storage configuration.
+- [x] Define the `research` directory storage pool and private `incusbr0` bridge; allow guest DNS and DHCP on that bridge.
+- [ ] After review, activate and verify storage, DHCP, DNS and guest connectivity on Makeda.
 - [ ] Keep Incus administration private; do not expose the management API publicly.
 - [ ] Configure deploy-rs support for the equivalent Incus host configuration on an approved NixOS laptop.
 - [ ] Register Makeda as an authenticated Incus remote over Tailscale.
 
 ### Phase 1 — pinned workspace image
 
-- [ ] Build and import the pinned `nix-dev` Incus system image (LXC rootfs and metadata) containing:
-  - [ ] OpenCode CLI.
-  - [ ] Git and a Nix client with flakes enabled.
-  - [ ] A non-root `research` guest account.
+- [x] Build the pinned `nix-dev` x86-64 Incus system image from `images/nix-dev.nix`.
+  - Build: `nix build .#nix-dev --out-link results/nix-dev --no-write-lock-file`.
+  - Outputs: `results/nix-dev/metadata.tar.xz` and `results/nix-dev/rootfs.tar.xz` (338 MiB rootfs).
+  - Inspected the archives: x86-64 metadata, `/sbin/init`, Git 2.56.1, Nix 2.35.6 and OpenCode 2.5.1. The image defines the non-root `research` account, flakes, locked passwords and no SSH login. Shared-daemon access is Phase 2.
+  - Recipe revision: `a10ec1a`; locked Nixpkgs: `23bf3288d87fd6d46b0f2ef6e7050b770839f5d6`.
+  - Computed split-image fingerprint: `0faee7111bff000399736cdd62f5210a4378848d273fa2125352d0d5e90284d7`.
+- [ ] Import and boot-test the image after review; verify that the reported fingerprint matches.
 - [ ] Select Agda and its libraries, plus any Lean, LaTeX or Python tooling, through each project's locked flake.
 - [ ] Record the image fingerprint and recipe revision separately from the project commit, lockfile and compiler version.
 - [ ] Keep API keys and credentials out of images and Git. Keep personal GitHub credentials, SSH agents, deployment and backup keys, and host secrets outside guests. Supply only scoped model access at runtime, preferably through a gateway.
@@ -111,7 +114,7 @@
 ### Phase 4 — optional workspace adapter
 
 - [ ] Implement a guest service that passes explicit tasks and selected files to OpenCode, and exposes only submit, status, diff and cancel. Keep the Incus administration socket outside the guest.
-- [ ] Once the adapter is ready, add `qit-01-net` after `research` on each host. Replace the hard-coded Makeda IP in the existing draft: resolve the local host's Tailscale hostname at runtime after Tailscale joins, verify the address belongs to `tailscale0`, and bind `8443` there, forwarding to guest `127.0.0.1:8443`. Fail closed if resolution or interface verification fails.
+- [ ] Once the adapter is ready, add `qit-01-net` after `research` on each host. Resolve the local host's Tailscale hostname at runtime after Tailscale joins, verify the address belongs to `tailscale0`, and bind `8443` there, forwarding to guest `127.0.0.1:8443`. Fail closed if resolution or interface verification fails. The hard-coded draft proxy was removed in `4c70523`.
 - [ ] Allow `8443` only on `tailscale0` and restrict approved sources in both the host firewall and Tailscale policy. Verify denied clients and the public interface cannot reach it.
 - [ ] Terminate TLS in the adapter, validate its certificate, and supply a dedicated token at runtime. Test the adapter before enabling LibreChat access.
 
@@ -139,7 +142,7 @@
 ### Section 2 decisions still needed
 
 - [ ] Formalisation/research repository URLs and project names.
-- [ ] Exact guest base image and image build pipeline.
+- [x] Use the pinned NixOS LXC image recipe for `nix-dev`.
 - [ ] Shared Nix store location, quota and garbage-collection policy; isolated builder placement.
 - [ ] Incus storage pool and workspace disk quota.
 - [ ] Private DNS and certificate strategy for the adapter.
