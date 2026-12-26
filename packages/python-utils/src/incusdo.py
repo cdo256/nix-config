@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import json
-import os
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 from typing import Sequence
@@ -186,6 +187,82 @@ def update_instance(
     return 0
 
 
+def restore_home_from_backup(backup: Path, instance: str, user: str) -> None:
+    home_prefix = f"backup/container/rootfs/home/{user}/"
+    prefixes = [
+        f"{home_prefix}src",
+        f"{home_prefix}.local",
+        f"{home_prefix}.config/just-agda",
+    ]
+    command = [
+        "incus",
+        "exec",
+        instance,
+        "--",
+        "/run/current-system/sw/bin/tar",
+        "-C",
+        f"/home/{user}",
+        "-xzf",
+        "-",
+    ]
+    print("+", " ".join(command), file=sys.stderr)
+    process = subprocess.Popen(command, stdin=subprocess.PIPE)
+    matched = set()
+    try:
+        with tarfile.open(backup, "r:*") as source:
+            with tarfile.open(fileobj=process.stdin, mode="w|gz") as output:
+                for original in source:
+                    prefix = next(
+                        (
+                            candidate
+                            for candidate in prefixes
+                            if original.name == candidate
+                            or original.name.startswith(candidate + "/")
+                        ),
+                        None,
+                    )
+                    if prefix is None:
+                        continue
+                    relative = original.name[len(home_prefix) :]
+                    member = copy.copy(original)
+                    member.name = relative
+                    if member.isfile():
+                        source_file = source.extractfile(original)
+                        if source_file is None:
+                            continue
+                        with source_file:
+                            output.addfile(member, source_file)
+                    else:
+                        output.addfile(member)
+                    matched.add(prefix)
+        process.stdin.close()
+        process.stdin = None
+    finally:
+        if process.stdin is not None:
+            process.stdin.close()
+        return_code = process.wait()
+        if return_code:
+            raise RuntimeError(
+                f"restoring workspace data into {instance} failed "
+                f"with exit code {return_code}"
+            )
+    missing = [prefix.rsplit("/", 1)[-1] for prefix in prefixes if prefix not in matched]
+    if missing:
+        raise RuntimeError(f"backup is missing workspace paths: {', '.join(missing)}")
+
+    incus(
+        "exec",
+        instance,
+        "--",
+        "/run/current-system/sw/bin/chown",
+        "-R",
+        f"{user}:{user}",
+        f"/home/{user}/src",
+        f"/home/{user}/.local",
+        f"/home/{user}/.config/just-agda",
+    )
+
+
 def recover_instance(
     backup: Path,
     instance: str,
@@ -195,52 +272,11 @@ def recover_instance(
     backup = backup.expanduser().resolve()
     if not backup.is_file():
         raise FileNotFoundError(f"Backup not found: {backup}")
-
-    recovery = f"{instance}-recovery-{os.getpid()}"
-    was_running = instance_running(instance)
-    if was_running:
-        incus("stop", instance)
-
-    imported = False
-    recovery_running = False
-    archive_fd, archive_name = tempfile.mkstemp(
-        prefix=f"{instance}-recover-", suffix=".tar.gz"
-    )
-    os.close(archive_fd)
-    archive = Path(archive_name)
-    try:
-        incus("import", str(backup), recovery)
-        imported = True
-        incus("start", recovery)
-        recovery_running = True
-        with archive.open("wb") as output:
-            home_data_archive(recovery, user, output)
-        incus("stop", recovery)
-        recovery_running = False
-
+    if not instance_running(instance):
         incus("start", instance)
-        try:
-            with archive.open("rb") as source:
-                restore_home_data(instance, user, source)
-        finally:
-            if not was_running:
-                incus("stop", instance)
-
-        incus("delete", recovery)
-        imported = False
-        print(f"Recovered {instance} from {backup}")
-        return 0
-    finally:
-        archive.unlink(missing_ok=True)
-        if recovery_running:
-            incus("stop", recovery)
-        if imported:
-            print(
-                f"Recovery instance retained for inspection: {recovery}",
-                file=sys.stderr,
-            )
-        elif was_running and not instance_running(instance):
-            incus("start", instance)
+    restore_home_from_backup(backup, instance, user)
+    print(f"Recovered {instance} from {backup}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
