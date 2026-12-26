@@ -9,11 +9,19 @@ let
   home = flake.lib.mkHomeConfiguration {
     username = "cdo";
     manifests = [ ];
+    userModule = flake + "/users/cdo";
     arch = pkgs.stdenv.hostPlatform.system;
     container = true;
-    modules = [ "fish.nix" ];
+    variant = "research";
+    args = {
+      packages.home = [
+        "development.nix"
+        "terminal.nix"
+      ];
+      modules.home = [ ];
+    };
   };
-  fishFiles = "${config.home-manager.users.cdo.home.activationPackage}/home-files/.config/fish";
+  homeFiles = "${config.home-manager.users.cdo.home.activationPackage}/home-files";
 in
 {
   imports = [ (modulesPath + "/virtualisation/lxc-container.nix") ];
@@ -56,21 +64,25 @@ in
     users.cdo = {
       imports = home.modules;
       home.stateVersion = "26.11";
-      programs.fish.generateCompletions = false;
     };
   };
 
-  # Home Manager activation requires a daemon. Install its generated Fish
-  # files directly, leaving the directory writable for Fish's own state.
+  # Home Manager activation requires a daemon. Install the complete generated
+  # file tree directly, leaving the guest free to use Nix without one.
   systemd.services.home-manager-cdo.enable = false;
-  systemd.tmpfiles.rules = [
-    "d /home/cdo/.config 0700 cdo cdo -"
-    "d /home/cdo/.config/fish 0700 cdo cdo -"
-    "d /home/cdo/.config/fish/functions 0700 cdo cdo -"
-    "L /home/cdo/.config/fish/config.fish - - - - ${fishFiles}/config.fish"
-    "L /home/cdo/.config/fish/functions/fish_prompt.fish - - - - ${fishFiles}/functions/fish_prompt.fish"
-    "L /home/cdo/.config/fish/functions/cdo-list-used-nix-pkgs.fish - - - - ${fishFiles}/functions/cdo-list-used-nix-pkgs.fish"
-  ];
+  systemd.services.install-home-manager-cdo = {
+    description = "Install the cdo Home Manager file tree";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    before = [ "getty.target" ];
+    serviceConfig.Type = "oneshot";
+    serviceConfig.RemainAfterExit = true;
+    script = ''
+      install -d -m 0700 -o cdo -g cdo /home/cdo
+      cp -a --no-preserve=ownership ${homeFiles}/. /home/cdo/
+      chown -R cdo:cdo /home/cdo
+    '';
+  };
 
   nix = {
     daemon.enable = false;

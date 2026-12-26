@@ -2,10 +2,16 @@
   inputs,
   flake,
   args,
+  lib,
   ...
 }:
 let
   inherit (flake.lib) withDefaultPath;
+  variantModules = {
+    default = [ ];
+    research = [ "research.nix" ];
+  };
+  selectedVariant = args.variant or "default";
   baseModules = [
     ./vars.nix
     ./email.nix
@@ -40,7 +46,12 @@ let
     else
       [ ]
   );
-  modules = map (withDefaultPath "/modules/home") (args.modules.home ++ baseModules);
+  modules =
+    map (withDefaultPath "/modules/home") (
+      args.modules.home
+      ++ baseModules
+      ++ (variantModules.${selectedVariant} or (throw "Unknown cdo Home Manager variant: ${selectedVariant}"))
+    );
 in
 {
   imports = modules;

@@ -9,6 +9,8 @@
   manifests,
   container ? (args.container or false),
   graphical ? (!container && (args.graphical or true)),
+  variant ? (args.variant or "default"),
+  userModule ? null,
   modules ? [ ],
   args ? { },
   arch,
@@ -22,11 +24,15 @@ withSystem arch (
   {
     extraSpecialArgs = {
       inherit inputs;
-      args = args // { inherit container graphical; };
+      args = args // {
+        inherit container graphical variant;
+      };
       flake = self;
       flake' = self';
     };
-    modules = map (withDefaultPath "/modules/home") modules;
+    modules =
+      (inputs.nixpkgs.lib.optional (userModule != null) userModule)
+      ++ map (withDefaultPath "/modules/home") modules;
     inherit pkgs;
   }
 )
