@@ -150,7 +150,9 @@
 
 - [x] Select `https://github.com/cdo256/agda-qit.git` at `8664747d0d25de06f38f3119333f534913f70b1e` for the pilot. Its default dev shell pins Agda and the standard library and includes Make; `make build` checks `Everything.agda`.
 - [x] Launch a local `qit-01` guest on Orville with the `research` profile. Verify DNS and clone the public repository as `research` into `~/project` on branch `pilot/qit-01`, without forwarding credentials.
-- [ ] Verify the locked shell and `make build` in `qit-01`. A prebuilt shell can test the proof without a daemon socket; changing flake inputs, building missing outputs, and bisecting across toolchain revisions still require the shared Nix setup.
+- [x] Build the locked shell on Orville with Agda 2.8.0 and verify `agda QIT/Category/Initial.agda`.
+- [ ] Verify the pinned shell and the same module in `qit-01`. The full `make build` on Orville fails at this revision because `Everything.agda` imports `QIT.QW.Stage.IteratedMonad`, which is absent from the checkout. Keep that separate from the guest test.
+- [ ] Enable live `nix develop` in the guest through the shared Nix setup. A prebuilt shell can test the proof without a daemon socket; changing flake inputs, building missing outputs, and bisecting across toolchain revisions still require the daemon.
 
 ### Phase 3 — round-trip pilot
 
