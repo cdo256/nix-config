@@ -1,8 +1,10 @@
 {
   networking.nftables.enable = true;
+  networking.firewall.interfaces.incusbr0 = {
+    allowedTCPPorts = [ 53 ];
+    allowedUDPPorts = [ 53 67 ];
+  };
 
-  # Incus is the workspace runtime for isolated research instances.
-  # Instance creation and delegation remain a later, reviewed step.
   virtualisation.incus = {
     enable = true;
     preseed = {
@@ -19,9 +21,8 @@
       ];
       storage_pools = [
         {
-          name = "default";
+          name = "research";
           driver = "dir";
-          config.source = "/var/lib/incus/storage-pools/default";
         }
       ];
       profiles = [
@@ -42,18 +43,8 @@
             };
             root = {
               path = "/";
-              pool = "default";
+              pool = "research";
               type = "disk";
-            };
-          };
-        }
-        {
-          name = "qit-01-net";
-          devices = {
-            adapter = {
-              connect = "tcp:127.0.0.1:8443";
-              listen = "tcp:100.83.79.10:8443";
-              type = "proxy";
             };
           };
         }
