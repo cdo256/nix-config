@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 from typing import Sequence
 
@@ -131,6 +132,26 @@ def restore_home_data(instance: str, user: str, archive) -> None:
     )
 
 
+def wait_for_guest_tar(instance: str, timeout: float = 60) -> None:
+    deadline = time.monotonic() + timeout
+    last_error = None
+    while time.monotonic() < deadline:
+        try:
+            incus(
+                "exec",
+                instance,
+                "--",
+                "/run/current-system/sw/bin/tar",
+                "--version",
+                capture=True,
+            )
+            return
+        except RuntimeError as error:
+            last_error = error
+            time.sleep(1)
+    raise RuntimeError(f"guest did not become ready for restore: {last_error}")
+
+
 def update_instance(
     image: str,
     instance: str,
@@ -176,6 +197,7 @@ def update_instance(
     try:
         # Incus exec requires a running instance for the restore.
         incus("start", instance)
+        wait_for_guest_tar(instance)
         with home_archive.open("rb") as archive:
             restore_home_data(instance, user, archive)
     finally:
@@ -274,6 +296,7 @@ def recover_instance(
         raise FileNotFoundError(f"Backup not found: {backup}")
     if not instance_running(instance):
         incus("start", instance)
+    wait_for_guest_tar(instance)
     restore_home_from_backup(backup, instance, user)
     print(f"Recovered {instance} from {backup}")
     return 0
