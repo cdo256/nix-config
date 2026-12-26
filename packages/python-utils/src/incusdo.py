@@ -25,7 +25,7 @@ def run(
         return subprocess.run(
             command,
             check=True,
-            text=True,
+            text=capture,
             stdin=stdin,
             stdout=subprocess.PIPE if capture else stdout,
             stderr=subprocess.PIPE if capture else None,
@@ -154,11 +154,18 @@ def update_instance(
         delete=False,
     ) as home_file:
         home_archive = Path(home_file.name)
-        if was_running:
-            incus("stop", instance)
+        temporarily_started = not was_running
+        if temporarily_started:
+            incus("start", instance)
         try:
             with home_archive.open("wb") as archive:
                 home_data_archive(instance, user, archive)
+        finally:
+            if temporarily_started:
+                incus("stop", instance)
+        if was_running:
+            incus("stop", instance)
+        try:
             incus("export", instance, str(backup_path), "--instance-only")
             incus("rebuild", image, instance)
         except Exception:
