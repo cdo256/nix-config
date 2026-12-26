@@ -54,14 +54,14 @@
   - Full Makeda NixOS build passed locally with Incus, nftables and preseed.
 - [x] Version the image recipe and shared Incus profile, networking and storage configuration.
 - [x] Define the `research` directory storage pool and private `incusbr0` bridge; allow guest DNS and DHCP on that bridge.
-- [ ] Review the host and image changes from Orville:
+- [x] Review the host and image changes from Orville:
 
   ```sh
   git diff 39409d5..HEAD -- modules/nixos/incus.nix systems/{makeda,orville,halley} images packages/default.nix
   nix build .#nixosConfigurations.makeda.config.system.build.toplevel --no-link --no-write-lock-file
   ```
 
-- [ ] When ready to deploy, confirm Tailscale SSH works, then apply the reviewed host configuration:
+- [x] When ready to deploy, confirm Tailscale SSH works, then apply the reviewed host configuration:
 
   ```sh
   ssh cdo@makeda hostname
@@ -79,8 +79,8 @@
   ```
 
   If a resource is missing, inspect `sudo journalctl -u incus-preseed.service -b` before making manual changes.
-- [ ] Keep Incus administration private; do not expose the management API publicly.
-- [ ] After review, activate the shared module on Orville and Halley with their usual local NixOS switch workflow. Run the same pool, bridge and profile checks there.
+- [x] Keep Incus administration private; do not expose the management API publicly.
+- [x] After review, activate the shared module on Orville and Halley with their usual local NixOS switch workflow. Run the same pool, bridge and profile checks there.
 - [ ] Register Makeda as an authenticated Incus remote over Tailscale.
 
 ### Phase 1 — pinned workspace image
@@ -91,7 +91,7 @@
   - Inspected the archives: x86-64 metadata, `/sbin/init`, Git 2.56.1, Nix 2.35.6 and OpenCode 2.5.1. The image defines the non-root `research` account, flakes, locked passwords and no SSH login. Shared-daemon access is Phase 2.
   - Recipe revision: `a10ec1a`; locked Nixpkgs: `23bf3288d87fd6d46b0f2ef6e7050b770839f5d6`.
   - Computed split-image fingerprint: `0faee7111bff000399736cdd62f5210a4378848d273fa2125352d0d5e90284d7`.
-- [ ] From Orville, build the archives if needed and transfer them over the existing Tailscale SSH connection:
+- [x] From Orville, build the archives if needed and transfer them over the existing Tailscale SSH connection:
 
   ```sh
   nix build .#nix-dev --out-link results/nix-dev --no-write-lock-file
@@ -101,7 +101,7 @@
     cdo@makeda:incus-images/nix-dev/
   ```
 
-- [ ] On Makeda, import the archives. Check that the fingerprint reported by Incus matches the hash from Orville. For a first import, use the `nix-dev` alias; if it already exists, use a new alias or inspect it before replacing it.
+- [x] On Makeda, import the archives. Check that the fingerprint reported by Incus matches the hash from Orville. For a first import, use the `nix-dev` alias; if it already exists, use a new alias or inspect it before replacing it.
 
   ```sh
   sudo incus image import ~/incus-images/nix-dev/metadata.tar.xz \
@@ -109,7 +109,7 @@
   sudo incus image info nix-dev
   ```
 
-- [ ] Launch a disposable smoke-test guest, check the account and base tools, and stop it. Use an unused instance name if `nix-dev-smoke` already exists.
+- [x] Launch a disposable smoke-test guest, check the account and base tools, and stop it. Use an unused instance name if `nix-dev-smoke` already exists.
 
   ```sh
   sudo incus launch nix-dev nix-dev-smoke --profile research
