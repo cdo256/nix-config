@@ -9,10 +9,13 @@
 
   networking.useNetworkd = true;
   networking.useDHCP = true;
+  networking.useHostResolvConf = false;
   services.openssh.enable = false;
   services.getty.helpLine = "";
 
   users.mutableUsers = false;
+  # Operators enter through Incus; guest passwords and SSH are disabled.
+  users.allowNoPasswordLogin = true;
   users.users = {
     root.initialHashedPassword = "!";
     research = {
