@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 {
   services = {
     borgbase.enable = true;
@@ -18,6 +18,8 @@
     enable = true;
     allowedTCPPorts = [];
     allowedUDPPorts = [];
+    # Allow deployment confirmation over Tailscale with the nftables firewall.
+    interfaces.tailscale0.allowedTCPPorts = config.services.openssh.ports;
   };
 
   users = {
