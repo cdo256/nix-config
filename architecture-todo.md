@@ -55,7 +55,31 @@
   - Full Makeda NixOS build passed locally with Incus, nftables and preseed.
 - [x] Version the image recipe and Makeda's Incus profile, networking and storage configuration.
 - [x] Define the `research` directory storage pool and private `incusbr0` bridge; allow guest DNS and DHCP on that bridge.
-- [ ] After review, activate and verify storage, DHCP, DNS and guest connectivity on Makeda.
+- [ ] Review the host and image changes from Orville:
+
+  ```sh
+  git diff 39409d5..HEAD -- systems/makeda images packages/default.nix
+  nix build .#nixosConfigurations.makeda.config.system.build.toplevel --no-link --no-write-lock-file
+  ```
+
+- [ ] When ready to deploy, confirm Tailscale SSH works, then apply the reviewed host configuration:
+
+  ```sh
+  ssh cdo@makeda hostname
+  nix run .#deploy-rs -- .#makeda
+  ssh cdo@makeda
+  ```
+
+- [ ] On Makeda, verify the preseed created the storage pool, bridge and profile. The `research` profile should show a root disk on pool `research`, a NIC on `incusbr0`, and the two-core / 2 GiB limits. The management HTTPS address should be unset or blank for this pilot.
+
+  ```sh
+  sudo incus storage show research
+  sudo incus network show incusbr0
+  sudo incus profile show research
+  sudo incus config get core.https_address
+  ```
+
+  If a resource is missing, inspect `sudo journalctl -u incus-preseed.service -b` before making manual changes.
 - [ ] Keep Incus administration private; do not expose the management API publicly.
 - [ ] Configure deploy-rs support for the equivalent Incus host configuration on an approved NixOS laptop.
 - [ ] Register Makeda as an authenticated Incus remote over Tailscale.
@@ -68,7 +92,37 @@
   - Inspected the archives: x86-64 metadata, `/sbin/init`, Git 2.56.1, Nix 2.35.6 and OpenCode 2.5.1. The image defines the non-root `research` account, flakes, locked passwords and no SSH login. Shared-daemon access is Phase 2.
   - Recipe revision: `a10ec1a`; locked Nixpkgs: `23bf3288d87fd6d46b0f2ef6e7050b770839f5d6`.
   - Computed split-image fingerprint: `0faee7111bff000399736cdd62f5210a4378848d273fa2125352d0d5e90284d7`.
-- [ ] Import and boot-test the image after review; verify that the reported fingerprint matches.
+- [ ] From Orville, build the archives if needed and transfer them over the existing Tailscale SSH connection:
+
+  ```sh
+  nix build .#nix-dev --out-link results/nix-dev --no-write-lock-file
+  cat results/nix-dev/metadata.tar.xz results/nix-dev/rootfs.tar.xz | sha256sum
+  ssh cdo@makeda 'install -d -m 0700 ~/incus-images/nix-dev'
+  scp results/nix-dev/metadata.tar.xz results/nix-dev/rootfs.tar.xz \
+    cdo@makeda:incus-images/nix-dev/
+  ```
+
+- [ ] On Makeda, import the archives. Check that the fingerprint reported by Incus matches the hash from Orville. For a first import, use the `nix-dev` alias; if it already exists, use a new alias or inspect it before replacing it.
+
+  ```sh
+  sudo incus image import ~/incus-images/nix-dev/metadata.tar.xz \
+    ~/incus-images/nix-dev/rootfs.tar.xz --alias nix-dev
+  sudo incus image info nix-dev
+  ```
+
+- [ ] Launch a disposable smoke-test guest, check the account and base tools, and stop it. Use an unused instance name if `nix-dev-smoke` already exists.
+
+  ```sh
+  sudo incus launch nix-dev nix-dev-smoke --profile research
+  sudo incus config show nix-dev-smoke --expanded
+  sudo incus exec nix-dev-smoke -- su - research -c \
+    'id && git --version && nix --version && opencode --version'
+  sudo incus exec nix-dev-smoke -- ip -4 addr show dev eth0
+  sudo incus exec nix-dev-smoke -- getent ahostsv4 cache.nixos.org
+  sudo incus stop nix-dev-smoke
+  ```
+
+  Expect `research` to have UID/GID `1000`, an address on the private bridge, and working DNS. This guest checks the base image only; leave project builds and model credentials for Phase 2.
 - [ ] Select Agda and its libraries, plus any Lean, LaTeX or Python tooling, through each project's locked flake.
 - [ ] Record the image fingerprint and recipe revision separately from the project commit, lockfile and compiler version.
 - [ ] Keep API keys and credentials out of images and Git. Keep personal GitHub credentials, SSH agents, deployment and backup keys, and host secrets outside guests. Supply only scoped model access at runtime, preferably through a gateway.
