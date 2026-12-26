@@ -87,6 +87,9 @@ in
 
   nix = {
     daemon.enable = true;
+    # Incus nesting is disabled, so the guest cannot create Nix's nested
+    # sandbox namespaces. The guest itself remains the isolation boundary.
+    settings.sandbox = false;
     settings.experimental-features = [
       "nix-command"
       "flakes"
