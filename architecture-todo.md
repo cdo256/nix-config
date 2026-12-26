@@ -45,7 +45,7 @@
 - Initial AI direction: run orchestration and agents on Makeda using hosted model APIs; local GPU inference is not planned for the first phase.
 
 ## 2. Portable Incus research workspaces
-> **Current status:** Makeda's Incus configuration and the first `nix-dev` image build locally. The image has not been imported or boot-tested, and no host configuration has been deployed.
+> **Current status:** Incus is deployed on Makeda. The `nix-dev` image is built locally and awaits import and a guest smoke test.
 
 ### Phase 0 — host and policy preparation
 
@@ -69,7 +69,7 @@
   ssh cdo@makeda
   ```
 
-- [ ] On Makeda, verify the preseed created the storage pool, bridge and profile. The `research` profile should show a root disk on pool `research`, a NIC on `incusbr0`, and the two-core / 2 GiB limits. The management HTTPS address should be unset or blank for this pilot.
+- [x] On Makeda, verify the preseed created the storage pool, bridge and profile. SSH, Incus, preseed and nftables were verified after deployment. The `research` profile has a root disk on pool `research`, a NIC on `incusbr0`, and two-core / 2 GiB limits. The management HTTPS address is unset.
 
   ```sh
   sudo incus storage show research
@@ -233,4 +233,4 @@
 
 ## Review gate
 
-The first Incus deployment on Makeda rolled back to generation 51 after deploy-rs timed out waiting for SSH confirmation. Incus preseed succeeded before the rollback. Commit `eed29f5` explicitly permits SSH on `tailscale0`; the rebuilt nftables rules were verified locally. Review the fix and retry with magic rollback enabled before importing the image.
+The first Incus deployment on Makeda rolled back to generation 51 after deploy-rs timed out waiting for SSH confirmation. The retry with `eed29f5`, which explicitly permits SSH on `tailscale0`, was confirmed with magic rollback enabled. Image import, guest DHCP/DNS checks, and laptop activation remain pending.
