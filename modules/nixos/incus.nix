@@ -1,5 +1,6 @@
 {
   networking.nftables.enable = true;
+  # DHCP and DNS for guests on the managed bridge.
   networking.firewall.interfaces.incusbr0 = {
     allowedTCPPorts = [ 53 ];
     allowedUDPPorts = [ 53 67 ];

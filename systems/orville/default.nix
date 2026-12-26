@@ -62,6 +62,7 @@
       "keyboard.nix"
       #"lan-mouse.nix"
       "docker.nix"
+      "incus.nix"
       ./keyd.nix
     ];
     modules.home = [
