@@ -80,6 +80,7 @@ in
       install -d -m 0700 -o cdo -g cdo /home/cdo
       cp -a --no-preserve=ownership ${homeFiles}/. /home/cdo/
       chown -R cdo:cdo /home/cdo
+      find /home/cdo -type d -exec chmod u+rwx {} +
     '';
   };
 
@@ -97,5 +98,5 @@ in
     pkgs.opencode
     pkgs.ripgrep
     flake.packages.${pkgs.stdenv.hostPlatform.system}.just-agda
-  ];
+  ] ++ config.home-manager.users.cdo.home.packages;
 }
