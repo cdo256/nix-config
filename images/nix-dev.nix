@@ -23,6 +23,8 @@ in
   installer.cloneConfig = false;
   documentation.enable = false;
 
+  # Keep the hostname that Incus sets from the instance name.
+  networking.hostName = "";
   networking.useNetworkd = true;
   networking.useDHCP = true;
   networking.useHostResolvConf = false;
@@ -79,7 +81,10 @@ in
   };
 
   environment.systemPackages = [
+    pkgs.fd
     pkgs.git
     pkgs.opencode
+    pkgs.ripgrep
+    flake.packages.${pkgs.stdenv.hostPlatform.system}.just-agda
   ];
 }
