@@ -233,4 +233,4 @@
 
 ## Review gate
 
-No Section 2 changes have been pushed to production. Review the pending commits before deployment.
+The first Incus deployment on Makeda rolled back to generation 51 after deploy-rs timed out waiting for SSH confirmation. Incus preseed succeeded before the rollback. Commit `eed29f5` explicitly permits SSH on `tailscale0`; the rebuilt nftables rules were verified locally. Review the fix and retry with magic rollback enabled before importing the image.
