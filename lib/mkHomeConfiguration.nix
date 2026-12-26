@@ -25,7 +25,7 @@ withSystem arch (
     extraSpecialArgs = {
       inherit inputs;
       args = args // {
-        inherit container graphical variant;
+        inherit arch container graphical variant;
       };
       flake = self;
       flake' = self';
