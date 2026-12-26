@@ -7,7 +7,8 @@
 {
   username,
   manifests,
-  graphical,
+  container ? (args.container or false),
+  graphical ? (!container && (args.graphical or true)),
   modules ? [ ],
   args ? { },
   arch,
@@ -20,7 +21,8 @@ withSystem arch (
   { pkgs, self', ... }:
   {
     extraSpecialArgs = {
-      inherit inputs args;
+      inherit inputs;
+      args = args // { inherit container graphical; };
       flake = self;
       flake' = self';
     };

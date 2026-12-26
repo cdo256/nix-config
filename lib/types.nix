@@ -29,7 +29,7 @@ rec {
     (functionTo attrs)
   ];
   mkSubmoduleType = (attrs: submoduleWith { modules = [ attrs ]; });
-  system = mkSubmoduleType {
+  system = mkSubmoduleType ({ config, ... }: {
     options = {
       arch = mkOption {
         type = str;
@@ -56,9 +56,14 @@ rec {
         type = str;
         description = "The name of the machine.";
       };
+      container = mkOption {
+        type = bool;
+        default = false;
+        description = "Whether this system runs inside a container.";
+      };
       graphical = mkOption {
         type = bool;
-        #default = config.args.type == "laptop" || config.args.type == "desktop";
+        default = !config.container && (config.type == "laptop" || config.type == "desktop");
         description = "Does this machine have a graphical display output?";
       };
       packages = {
@@ -86,5 +91,5 @@ rec {
         };
       };
     };
-  };
+  });
 }

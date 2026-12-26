@@ -13,7 +13,8 @@ host:
   users,
   packages,
   hostname,
-  graphical ? (type == "laptop" || type == "desktop"),
+  container ? false,
+  graphical ? (!container && (type == "laptop" || type == "desktop")),
   args ? { },
   ...
 }:
@@ -28,6 +29,7 @@ withSystem arch (
     system = null;
     modules = nixosModules ++ [
       {
+        config.boot.isContainer = inputs.nixpkgs.lib.mkIf container (inputs.nixpkgs.lib.mkDefault true);
         config.args = {
           inherit
             type
@@ -37,6 +39,7 @@ withSystem arch (
             hostname
             packages
             graphical
+            container
             modules
             ;
         };
