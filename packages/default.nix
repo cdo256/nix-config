@@ -6,6 +6,15 @@
 {
   perSystem =
     { system, pkgs, ... }:
+    let
+      nixDev = inputs.nixpkgs.lib.nixosSystem {
+        modules = [
+          ../images/nix-dev.nix
+          { nixpkgs.hostPlatform = system; }
+        ];
+      };
+      inherit (nixDev.config.system.build) metadata tarball;
+    in
     {
       packages = {
         home-manager = inputs.home-manager.packages.${system}.default;
@@ -16,6 +25,11 @@
         just-agda = inputs.just-agda.packages.${system}.default;
         git-reflection = inputs.git-reflection.packages.${system}.default;
         opencode-dir = pkgs.callPackage ./opencode.nix { };
+        nix-dev = pkgs.runCommand "nix-dev-incus-image" { } ''
+          mkdir -p "$out"
+          ln -s ${metadata}/tarball/*.tar.xz "$out/metadata.tar.xz"
+          ln -s ${tarball}/tarball/*.tar.xz "$out/rootfs.tar.xz"
+        '';
       };
     };
 }
