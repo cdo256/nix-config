@@ -58,7 +58,7 @@ in
   programs.fish.enable = true;
 
   home-manager = {
-    useGlobalPkgs = true;
+    useGlobalPkgs = false;
     useUserPackages = true;
     inherit (home) extraSpecialArgs;
     users.cdo = {
