@@ -52,6 +52,8 @@ in
     users.cdo = {
       imports = home.modules;
       home.stateVersion = "26.11";
+      # The system closure retains this generation; activation needs no daemon.
+      home.activationGenerateGcRoot = false;
     };
   };
 
