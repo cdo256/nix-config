@@ -93,10 +93,9 @@ def home_data_archive(instance: str, user: str, output) -> None:
     # Keep mutable workspace state, not Home Manager-generated symlinks.
     paths = ["src", ".local", ".config/just-agda"]
     command = [
-        "tar",
+        "/run/current-system/sw/bin/tar",
         "-C",
         f"/home/{user}",
-        "--ignore-failed-read",
         "-czf",
         "-",
         *paths,
@@ -111,7 +110,7 @@ def restore_home_data(instance: str, user: str, archive) -> None:
         "exec",
         instance,
         "--",
-        "tar",
+        "/run/current-system/sw/bin/tar",
         "-C",
         f"/home/{user}",
         "-xzf",
