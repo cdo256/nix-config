@@ -45,7 +45,7 @@
 - Initial AI direction: run orchestration and agents on Makeda using hosted model APIs; local GPU inference is not planned for the first phase.
 
 ## 2. Portable Incus research workspaces
-> **Current status:** Incus is deployed on Makeda. The `nix-dev` image is built locally and awaits import and a guest smoke test.
+> **Current status:** Incus is deployed on Makeda. The `nix-dev` image was imported with the expected fingerprint; its smoke guest booted with the correct tools and received an IPv4 lease.
 
 ### Phase 0 — host and policy preparation
 
@@ -145,6 +145,12 @@
 - [ ] Keep each proof task in its own instance, with a private home, full checkout and branch where history is needed, and OpenCode session data on the root disk.
 - [ ] As `research`, verify `nix develop --no-write-lock-file -c agda --version`, run a proof check with `nix develop --no-write-lock-file -c agda Proof.agda`, and start OpenCode directly with `nix develop --no-write-lock-file -c opencode`. Pair with `--no-update-lock-file` for checks or bisects that must reject lockfile changes rather than merely avoid saving them.
 - [ ] Verify a clean Git bisect can switch between two locked toolchain revisions, reuse store paths, and build a missing version. Record untestable revisions separately from proof failures.
+
+#### First project: `agda-qit`
+
+- [x] Select `https://github.com/cdo256/agda-qit.git` at `8664747d0d25de06f38f3119333f534913f70b1e` for the pilot. Its default dev shell pins Agda and the standard library and includes Make; `make build` checks `Everything.agda`.
+- [x] Launch a local `qit-01` guest on Orville with the `research` profile. Verify DNS and clone the public repository as `research` into `~/project` on branch `pilot/qit-01`, without forwarding credentials.
+- [ ] Verify the locked shell and `make build` in `qit-01`. A prebuilt shell can test the proof without a daemon socket; changing flake inputs, building missing outputs, and bisecting across toolchain revisions still require the shared Nix setup.
 
 ### Phase 3 — round-trip pilot
 
