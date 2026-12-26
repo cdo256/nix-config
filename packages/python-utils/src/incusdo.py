@@ -21,13 +21,21 @@ def run(
     stdout=None,
 ) -> subprocess.CompletedProcess:
     print("+", " ".join(command), file=sys.stderr)
-    return subprocess.run(
-        command,
-        check=True,
-        text=capture,
-        stdin=stdin,
-        stdout=stdout,
-    )
+    try:
+        return subprocess.run(
+            command,
+            check=True,
+            text=True,
+            stdin=stdin,
+            stdout=subprocess.PIPE if capture else stdout,
+            stderr=subprocess.PIPE if capture else None,
+        )
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip()
+        message = f"{' '.join(command)} failed with exit code {error.returncode}"
+        if detail:
+            message += f": {detail}"
+        raise RuntimeError(message) from error
 
 
 def incus(*arguments: str, capture: bool = False, stdin=None, stdout=None):
@@ -221,7 +229,7 @@ def main(argv=None) -> int:
                 backup_path=args.backup_path,
                 yes=args.yes,
             )
-    except (FileExistsError, RuntimeError, subprocess.CalledProcessError) as error:
+    except (FileExistsError, RuntimeError, json.JSONDecodeError, OSError) as error:
         print(f"incusdo: {error}", file=sys.stderr)
         return getattr(error, "returncode", 1) or 1
     return 0
