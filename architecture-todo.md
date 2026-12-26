@@ -151,7 +151,17 @@
 - [x] Select `https://github.com/cdo256/agda-qit.git` at `8664747d0d25de06f38f3119333f534913f70b1e` for the pilot. Its default dev shell pins Agda and the standard library and includes Make; `make build` checks `Everything.agda`.
 - [x] Launch a local `qit-01` guest on Orville with the `research` profile. Verify DNS and clone the public repository as `research` into `~/project` on branch `pilot/qit-01`, without forwarding credentials.
 - [x] Build the locked shell on Orville with Agda 2.8.0 and verify `agda QIT/Category/Initial.agda`.
-- [ ] Verify the pinned shell and the same module in `qit-01`. The full `make build` on Orville fails at this revision because `Everything.agda` imports `QIT.QW.Stage.IteratedMonad`, which is absent from the checkout. Keep that separate from the guest test.
+- [x] Verify the pinned shell in `qit-01` as `research`: `QIT/Category/Initial.agda` type-checks and OpenCode starts with `--version`. The 6.4 GiB shell closure was imported from a temporary read-only binary cache; the mount was removed after import. The guest still has its 2 GiB memory cap.
+  - Resume on Orville:
+
+    ```sh
+    sudo incus exec qit-01 -- /run/current-system/sw/bin/su - research
+    cd ~/project
+    nix develop --offline --extra-experimental-features read-only-local-store \
+      --store 'local?read-only=true' /nix/var/nix/gcroots/agda-qit-pilot
+    ```
+
+  - The full `make build` on Orville fails at this revision because `Everything.agda` imports `QIT.QW.Stage.IteratedMonad`, which is absent from the checkout. Keep that separate from the guest test.
 - [ ] Enable live `nix develop` in the guest through the shared Nix setup. A prebuilt shell can test the proof without a daemon socket; changing flake inputs, building missing outputs, and bisecting across toolchain revisions still require the daemon.
 
 ### Phase 3 — round-trip pilot
