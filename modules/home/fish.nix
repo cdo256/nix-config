@@ -1,13 +1,13 @@
 {
-  flake,
   args,
+  lib,
   pkgs,
   config,
   ...
 }:
 
 let
-  inherit (flake.packages.${args.arch}) files;
+  container = args.container or false;
   symlink = config.lib.file.mkOutOfStoreSymlink;
 in
 {
@@ -19,6 +19,8 @@ in
     interactiveShellInit = ''
       set -x GPG_TTY (tty)
       set -g fish_key_bindings fish_vi_key_bindings
+    ''
+    + lib.optionalString (!container) ''
       direnv hook fish | source
     '';
     shellAbbrs = {
@@ -70,8 +72,9 @@ in
     };
   };
 
-  home.file.".config/fish/fish_variables".source =
-    symlink "${config.home.homeDirectory}/sync/config/fish/fish_variables";
+  home.file.".config/fish/fish_variables" = lib.mkIf (!container) {
+    source = symlink "${config.home.homeDirectory}/sync/config/fish/fish_variables";
+  };
 
   home.packages = [
     # Stable

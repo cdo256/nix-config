@@ -1,4 +1,18 @@
-{ modulesPath, pkgs, ... }:
+{
+  flake,
+  modulesPath,
+  pkgs,
+  ...
+}:
+let
+  home = flake.lib.mkHomeConfiguration {
+    username = "cdo";
+    manifests = [ ];
+    arch = pkgs.stdenv.hostPlatform.system;
+    container = true;
+    modules = [ "fish.nix" ];
+  };
+in
 {
   imports = [ (modulesPath + "/virtualisation/lxc-container.nix") ];
 
@@ -18,16 +32,28 @@
   users.allowNoPasswordLogin = true;
   users.users = {
     root.initialHashedPassword = "!";
-    research = {
+    cdo = {
       isNormalUser = true;
       uid = 1000;
-      group = "research";
+      group = "cdo";
       homeMode = "0700";
       hashedPassword = "!";
+      shell = pkgs.fish;
     };
   };
-  users.groups.research.gid = 1000;
+  users.groups.cdo.gid = 1000;
   security.sudo.enable = false;
+  programs.fish.enable = true;
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    inherit (home) extraSpecialArgs;
+    users.cdo = {
+      imports = home.modules;
+      home.stateVersion = "26.11";
+    };
+  };
 
   nix = {
     daemon.enable = false;

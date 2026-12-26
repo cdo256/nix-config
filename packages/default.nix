@@ -9,9 +9,11 @@
     let
       nixDev = inputs.nixpkgs.lib.nixosSystem {
         modules = [
+          inputs.home-manager.nixosModules.home-manager
           ../images/nix-dev.nix
           { nixpkgs.hostPlatform = system; }
         ];
+        specialArgs.flake = self;
       };
       inherit (nixDev.config.system.build) metadata tarball;
     in
