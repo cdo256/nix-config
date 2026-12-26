@@ -122,6 +122,9 @@
   ```
 
   Expect `research` to have UID/GID `1000`, an address on the private bridge, and working DNS. This guest checks the base image only; leave project builds and model credentials for Phase 2.
+- [x] Build and boot-test the newer `nix-dev` image on Orville with `cdo` (UID/GID `1000`), Fish, and the selected Home Manager Fish configuration. The generated Fish files are installed without requiring a Nix daemon at boot.
+  - Archives: `results/nix-dev-cdo/`. Fingerprint: `28a3f12044e36959d07f0e05a9d4d9c98b0a96f76020be6b66355e1a63e684f2`.
+  - The import and smoke test above describe the original image. Use `su - cdo` for the newer image; the existing Orville `qit-01` still uses `su - research`.
 - [ ] Select Agda and its libraries, plus any Lean, LaTeX or Python tooling, through each project's locked flake.
 - [ ] Record the image fingerprint and recipe revision separately from the project commit, lockfile and compiler version.
 - [ ] Keep API keys and credentials out of images and Git. Keep personal GitHub credentials, SSH agents, deployment and backup keys, and host secrets outside guests. Supply only scoped model access at runtime, preferably through a gateway.
