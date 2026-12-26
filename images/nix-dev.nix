@@ -1,4 +1,5 @@
 {
+  config,
   flake,
   modulesPath,
   pkgs,
@@ -12,6 +13,7 @@ let
     container = true;
     modules = [ "fish.nix" ];
   };
+  fishFiles = "${config.home-manager.users.cdo.home.activationPackage}/home-files/.config/fish";
 in
 {
   imports = [ (modulesPath + "/virtualisation/lxc-container.nix") ];
@@ -52,10 +54,21 @@ in
     users.cdo = {
       imports = home.modules;
       home.stateVersion = "26.11";
-      # The system closure retains this generation; activation needs no daemon.
-      home.activationGenerateGcRoot = false;
+      programs.fish.generateCompletions = false;
     };
   };
+
+  # Home Manager activation requires a daemon. Install its generated Fish
+  # files directly, leaving the directory writable for Fish's own state.
+  systemd.services.home-manager-cdo.enable = false;
+  systemd.tmpfiles.rules = [
+    "d /home/cdo/.config 0700 cdo cdo -"
+    "d /home/cdo/.config/fish 0700 cdo cdo -"
+    "d /home/cdo/.config/fish/functions 0700 cdo cdo -"
+    "L /home/cdo/.config/fish/config.fish - - - - ${fishFiles}/config.fish"
+    "L /home/cdo/.config/fish/functions/fish_prompt.fish - - - - ${fishFiles}/functions/fish_prompt.fish"
+    "L /home/cdo/.config/fish/functions/cdo-list-used-nix-pkgs.fish - - - - ${fishFiles}/functions/cdo-list-used-nix-pkgs.fish"
+  ];
 
   nix = {
     daemon.enable = false;
