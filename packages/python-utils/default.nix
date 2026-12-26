@@ -26,6 +26,7 @@ python.pkgs.buildPythonPackage rec {
 
   # does not contain any tests
   doCheck = false;
+  pythonImportsCheck = [ "incusdo" ];
 
   meta = {
     description = "Christina's Python Utils";

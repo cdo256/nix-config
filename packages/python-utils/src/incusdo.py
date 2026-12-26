@@ -276,3 +276,37 @@ def build_parser() -> argparse.ArgumentParser:
     update.add_argument("--user", default="cdo")
     update.add_argument("-o", "--backup", type=Path, dest="backup_path")
     update.add_argument("--yes", action="store_true", help="Confirm root-disk replacement")
+
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "backup":
+            backup_instance(args.instance, args.output or default_backup_path(args.instance))
+        elif args.command == "restore":
+            command = ["import", str(args.backup)]
+            if args.instance:
+                command.append(args.instance)
+            if args.storage:
+                command.extend(["--storage", args.storage])
+            incus(*command)
+        elif args.command == "recover":
+            return recover_instance(args.backup, args.instance, user=args.user)
+        elif args.command == "update":
+            return update_instance(
+                args.image,
+                args.instance,
+                user=args.user,
+                backup_path=args.backup_path,
+                yes=args.yes,
+            )
+    except (FileExistsError, RuntimeError, json.JSONDecodeError, OSError) as error:
+        print(f"incusdo: {error}", file=sys.stderr)
+        return getattr(error, "returncode", 1) or 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
