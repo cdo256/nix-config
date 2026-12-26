@@ -49,16 +49,15 @@
 
 ### Phase 0 — host and policy preparation
 
-- [x] Enable Incus declaratively in Makeda's NixOS configuration.
-  - Prepared in `systems/makeda/incus.nix` and imported by Makeda.
-  - Commits: `37bc8dd`, `3a68dc4`, `4c70523`.
+- [x] Enable Incus declaratively on Makeda, Orville and Halley.
+  - All three import `modules/nixos/incus.nix` as of `4ad4cc2`.
   - Full Makeda NixOS build passed locally with Incus, nftables and preseed.
-- [x] Version the image recipe and Makeda's Incus profile, networking and storage configuration.
+- [x] Version the image recipe and shared Incus profile, networking and storage configuration.
 - [x] Define the `research` directory storage pool and private `incusbr0` bridge; allow guest DNS and DHCP on that bridge.
 - [ ] Review the host and image changes from Orville:
 
   ```sh
-  git diff 39409d5..HEAD -- systems/makeda images packages/default.nix
+  git diff 39409d5..HEAD -- modules/nixos/incus.nix systems/{makeda,orville,halley} images packages/default.nix
   nix build .#nixosConfigurations.makeda.config.system.build.toplevel --no-link --no-write-lock-file
   ```
 
@@ -81,7 +80,7 @@
 
   If a resource is missing, inspect `sudo journalctl -u incus-preseed.service -b` before making manual changes.
 - [ ] Keep Incus administration private; do not expose the management API publicly.
-- [ ] Configure deploy-rs support for the equivalent Incus host configuration on an approved NixOS laptop.
+- [ ] After review, activate the shared module on Orville and Halley with their usual local NixOS switch workflow. Run the same pool, bridge and profile checks there.
 - [ ] Register Makeda as an authenticated Incus remote over Tailscale.
 
 ### Phase 1 — pinned workspace image
