@@ -63,7 +63,6 @@ in
     inherit (home) extraSpecialArgs;
     users.cdo = {
       imports = home.modules;
-      home.stateVersion = "26.11";
     };
   };
 
