@@ -128,6 +128,9 @@
 - [x] Make the guest environment a `research` variant of `users/cdo` rather than a Fish-only profile. It imports the normal cdo Home Manager modules, uses the development and terminal manifests, installs the complete generated home tree, and exposes the resulting tools in the guest.
   - Image alias on Orville: `nix-dev-research-v2`.
   - Smoke guest: `qit-research-02` (stopped after testing); hostname, writable home state, Fish/Git/OpenCode configuration, `fd`, `rg`, `just-agda`, `lazygit`, and `opencode` were verified.
+- [x] Enable a guest-local Nix daemon for project flakes and direnv. The daemon socket and Nix store remain inside each guest; Nix sandboxing is disabled because Incus nesting remains disabled.
+  - Image alias on Orville: `nix-dev-research-daemon-v2`.
+  - Smoke guest: `qit-research-daemon-02` (stopped after testing); an unprivileged `cdo` user successfully ran `direnv allow` and entered a flake development shell.
 - [ ] Select Agda and its libraries, plus any Lean, LaTeX or Python tooling, through each project's locked flake.
 - [ ] Record the image fingerprint and recipe revision separately from the project commit, lockfile and compiler version.
 - [ ] Keep API keys and credentials out of images and Git. Keep personal GitHub credentials, SSH agents, deployment and backup keys, and host secrets outside guests. Supply only scoped model access at runtime, preferably through a gateway.
