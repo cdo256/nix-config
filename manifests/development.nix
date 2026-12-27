@@ -25,4 +25,5 @@
 
   # Trying
   pkgs.jujutsu # 'better' git
+  pkgs.wprs # Wayland application forwarding
 ]
