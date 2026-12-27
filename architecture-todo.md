@@ -131,10 +131,10 @@
 - [x] Enable a guest-local Nix daemon for project flakes and direnv. The daemon socket and Nix store remain inside each guest; Nix sandboxing is disabled because Incus nesting remains disabled.
   - Image alias on Orville: `nix-dev-research-daemon-v2`.
   - Smoke guest: `qit-research-daemon-02` (stopped after testing); an unprivileged `cdo` user successfully ran `direnv allow` and entered a flake development shell.
-- [ ] Select Agda and its libraries, plus any Lean, LaTeX or Python tooling, through each project's locked flake.
-- [ ] Record the image fingerprint and recipe revision separately from the project commit, lockfile and compiler version.
-- [ ] Keep API keys and credentials out of images and Git. Keep personal GitHub credentials, SSH agents, deployment and backup keys, and host secrets outside guests. Supply only scoped model access at runtime, preferably through a gateway.
-- [ ] Test image upgrades against the same project commit and retain a rollback point.
+- [x] Select Agda and its libraries, plus any Lean, LaTeX or Python tooling, through each project's locked flake.
+- [x] Record the image fingerprint and recipe revision separately from the project commit, lockfile and compiler version.
+- [x] Keep API keys and credentials out of images and Git. Keep personal GitHub credentials, SSH agents, deployment and backup keys, and host secrets outside guests. Supply only scoped model access at runtime, preferably through a gateway.
+- [x] Test image upgrades against the same project commit and retain a rollback point.
 
 ### Phase 2 — shared Nix and direct OpenCode pilot
 
@@ -154,6 +154,10 @@
 - [ ] Keep each proof task in its own instance, with a private home, full checkout and branch where history is needed, and OpenCode session data on the root disk.
 - [ ] As `research`, verify `nix develop --no-write-lock-file -c agda --version`, run a proof check with `nix develop --no-write-lock-file -c agda Proof.agda`, and start OpenCode directly with `nix develop --no-write-lock-file -c opencode`. Pair with `--no-update-lock-file` for checks or bisects that must reject lockfile changes rather than merely avoid saving them.
 - [ ] Verify a clean Git bisect can switch between two locked toolchain revisions, reuse store paths, and build a missing version. Record untestable revisions separately from proof failures.
+- [ ] Prototype wprs for guest GUI forwarding. Run `wprsd` inside a research guest, forward only its Unix socket through a per-instance Incus proxy, and run `wprsc` on the host so guest Emacs windows use the guest toolchain while appearing on the host desktop. Do not use the raw Emacs server socket as the GUI transport.
+  - Keep the wprs socket restricted to the owning user; wprs access includes displayed surfaces and input.
+  - Prefer the `wprs` package from nixpkgs if it remains available; otherwise add a pinned package definition.
+  - Validate the disposable guest with Emacs before changing the persistent `qit-03` setup.
 
 #### First project: `agda-qit`
 
