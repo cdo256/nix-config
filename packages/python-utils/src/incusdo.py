@@ -7,6 +7,7 @@ import copy
 import datetime as dt
 import getpass
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -68,7 +69,7 @@ def select_guest_user(instance: str, username: str | None) -> str:
             raise RuntimeError(f"User {username!r} does not exist in {instance!r}")
         return username
 
-    current_user = getpass.getuser()
+    current_user = os.environ.get("SUDO_USER") or getpass.getuser()
     if guest_user_exists(instance, current_user):
         return current_user
     return "root"
