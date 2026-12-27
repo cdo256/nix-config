@@ -29,6 +29,7 @@ in
       nv = "nvim";
       da = "direnv allow";
       dr = "direnv reload";
+      cpr = "rsync -aHAX --info=progress2";
       nfu = "nix flake update";
       nd = "nix develop -c fish";
     };
