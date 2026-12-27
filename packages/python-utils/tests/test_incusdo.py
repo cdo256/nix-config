@@ -35,7 +35,9 @@ elif args[0] == "exec":
     command = args[2:]
     if command and command[0] == "--":
         command = command[1:]
-    if "-xzf" in command:
+    if command[:3] == ["/run/current-system/sw/bin/id", "-u", "cdo"]:
+        print("1000")
+    elif "-xzf" in command:
         with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as archive:
             archive.extractall(root / "home" / "cdo")
 else:
@@ -113,6 +115,28 @@ class IncusdoIntegrationTests(unittest.TestCase):
             commands = log.read_text()
             self.assertIn('"start", "qit-test"', commands)
             self.assertNotIn('"import"', commands)
+
+            original_user_check = incusdo.guest_user_exists
+            incusdo.guest_user_exists = lambda instance, username: True
+            original_environment = os.environ.copy()
+            os.environ.update(environment)
+            try:
+                incusdo.run_in_instance("qit-test", ["printf", "hello"], username="cdo")
+                incusdo.run_in_instance(
+                    "qit-test",
+                    [],
+                    shell="printf hello | tr a-z A-Z",
+                    username="cdo",
+                )
+                incusdo.enter_instance("qit-test", "cdo")
+            finally:
+                incusdo.guest_user_exists = original_user_check
+                os.environ.clear()
+                os.environ.update(original_environment)
+            commands = log.read_text()
+            self.assertIn('"exec printf hello"', commands)
+            self.assertIn("printf hello | tr a-z A-Z", commands)
+            self.assertIn('"/run/current-system/sw/bin/su", "-", "cdo"', commands)
 
 
 if __name__ == "__main__":

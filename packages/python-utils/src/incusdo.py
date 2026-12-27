@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime as dt
+import getpass
 import json
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -42,6 +44,73 @@ def run(
 
 def incus(*arguments: str, capture: bool = False, stdin=None, stdout=None):
     return run(["incus", *arguments], capture=capture, stdin=stdin, stdout=stdout)
+
+
+def guest_user_exists(instance: str, username: str) -> bool:
+    try:
+        incus(
+            "exec",
+            instance,
+            "--",
+            "/run/current-system/sw/bin/id",
+            "-u",
+            username,
+            capture=True,
+        )
+        return True
+    except RuntimeError:
+        return False
+
+
+def select_guest_user(instance: str, username: str | None) -> str:
+    if username:
+        if not guest_user_exists(instance, username):
+            raise RuntimeError(f"User {username!r} does not exist in {instance!r}")
+        return username
+
+    current_user = getpass.getuser()
+    if guest_user_exists(instance, current_user):
+        return current_user
+    return "root"
+
+
+def run_in_instance(
+    instance: str,
+    command: Sequence[str],
+    *,
+    shell: str | None = None,
+    username: str | None = None,
+) -> int:
+    if shell is None and not command:
+        raise RuntimeError("run requires a command or --shell")
+    user = select_guest_user(instance, username)
+    shell_command = shell or f"exec {shlex.join(command)}"
+    incus(
+        "exec",
+        instance,
+        "--",
+        "/run/current-system/sw/bin/su",
+        "-",
+        user,
+        "-s",
+        "/run/current-system/sw/bin/bash",
+        "-c",
+        shell_command,
+    )
+    return 0
+
+
+def enter_instance(instance: str, username: str | None = None) -> int:
+    user = select_guest_user(instance, username)
+    incus(
+        "exec",
+        instance,
+        "--",
+        "/run/current-system/sw/bin/su",
+        "-",
+        user,
+    )
+    return 0
 
 
 def instance_running(instance: str) -> bool:
@@ -326,6 +395,26 @@ def build_parser() -> argparse.ArgumentParser:
     recover.add_argument("instance")
     recover.add_argument("--user", default="cdo")
 
+    run_command = subparsers.add_parser(
+        "run",
+        help="Run a command using the guest login PATH",
+    )
+    run_command.add_argument("instance")
+    run_command.add_argument("--user", default=None)
+    run_command.add_argument(
+        "--shell",
+        metavar="COMMAND",
+        help="Run COMMAND through the guest login shell",
+    )
+    run_command.add_argument("command_args", nargs="*")
+
+    enter = subparsers.add_parser(
+        "enter",
+        help="Enter an instance as the current guest user, or root",
+    )
+    enter.add_argument("instance")
+    enter.add_argument("user", nargs="?")
+
     update = subparsers.add_parser(
         "update",
         help="Rebuild an instance from an image while preserving workspace data",
@@ -353,6 +442,15 @@ def main(argv=None) -> int:
             incus(*command)
         elif args.command == "recover":
             return recover_instance(args.backup, args.instance, user=args.user)
+        elif args.command == "run":
+            return run_in_instance(
+                args.instance,
+                args.command_args,
+                shell=args.shell,
+                username=args.user,
+            )
+        elif args.command == "enter":
+            return enter_instance(args.instance, args.user)
         elif args.command == "update":
             return update_instance(
                 args.image,
