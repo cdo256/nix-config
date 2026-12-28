@@ -25,6 +25,39 @@ build-home kind="client" *args=DEFAULT_NH_ARGS:
 switch-home kind="client" *args=DEFAULT_NH_ARGS:
     nh home switch . -c {{kind}} {{args}}
 
+build-incus-image alias="nix-dev" out_link="results/nix-dev" replace="false":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if [[ "{{replace}}" != "true" && "{{replace}}" != "false" ]]; then
+        echo "replace must be either true or false" >&2
+        exit 2
+    fi
+
+    if sudo incus image info "{{alias}}" >/dev/null 2>&1; then
+        if [[ "{{replace}}" != "true" ]]; then
+            echo "Refusing to replace existing Incus image alias: {{alias}}" >&2
+            echo "Re-run with: just build-incus-image {{alias}} {{out_link}} true" >&2
+            exit 1
+        fi
+    fi
+
+    nix build .#nix-dev \
+        --out-link "{{out_link}}" \
+        --no-write-lock-file
+
+    import_args=(
+        "{{out_link}}/metadata.tar.xz"
+        "{{out_link}}/rootfs.tar.xz"
+        --alias "{{alias}}"
+    )
+    if [[ "{{replace}}" == "true" ]]; then
+        import_args+=(--reuse)
+    fi
+
+    sudo incus image import "${import_args[@]}"
+    sudo incus image info "{{alias}}"
+
 generate-hardware-config host=HOST:
     sudo nixos-generate-config --show-hardware-config > systems/{{host}}/hardware.nix
 
