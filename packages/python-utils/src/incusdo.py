@@ -114,6 +114,55 @@ def enter_instance(instance: str, username: str | None = None) -> int:
     return 0
 
 
+def build_incus_image(alias: str, output: Path, *, replace: bool) -> int:
+    output = output.expanduser().resolve()
+    try:
+        incus("image", "info", alias, capture=True)
+    except RuntimeError:
+        pass
+    else:
+        if not replace:
+            raise RuntimeError(
+                f"Refusing to replace existing Incus image alias {alias!r}; "
+                "pass --replace to confirm"
+            )
+
+    build_command = [
+        "nix",
+        "build",
+        ".#nix-dev",
+        "--out-link",
+        str(output),
+        "--no-write-lock-file",
+    ]
+    build_user = os.environ.get("SUDO_USER")
+    if build_user and build_user != "root":
+        build_command = ["sudo", "-u", build_user, "-H", *build_command]
+    run(build_command)
+
+    metadata = output / "metadata.tar.xz"
+    rootfs = output / "rootfs.tar.xz"
+    if not metadata.is_file() or not rootfs.is_file():
+        raise FileNotFoundError(
+            f"Image build did not produce {metadata} and {rootfs}"
+        )
+
+    import_command = [
+        "image",
+        "import",
+        str(metadata),
+        str(rootfs),
+        "--alias",
+        alias,
+    ]
+    if replace:
+        import_command.append("--reuse")
+    incus(*import_command)
+    info = incus("image", "info", alias, capture=True)
+    print(info.stdout, end="")
+    return 0
+
+
 def instance_running(instance: str) -> bool:
     result = incus("list", instance, "--format", "json", capture=True)
     entries = json.loads(result.stdout)
@@ -416,6 +465,18 @@ def build_parser() -> argparse.ArgumentParser:
     enter.add_argument("instance")
     enter.add_argument("user", nargs="?")
 
+    image_build = subparsers.add_parser(
+        "image-build",
+        help="Build and import the nix-dev Incus image",
+    )
+    image_build.add_argument("--alias", default="nix-dev")
+    image_build.add_argument("--out-link", type=Path, default=Path("results/nix-dev"))
+    image_build.add_argument(
+        "--replace",
+        action="store_true",
+        help="Replace an existing image alias",
+    )
+
     update = subparsers.add_parser(
         "update",
         help="Rebuild an instance from an image while preserving workspace data",
@@ -452,6 +513,12 @@ def main(argv=None) -> int:
             )
         elif args.command == "enter":
             return enter_instance(args.instance, args.user)
+        elif args.command == "image-build":
+            return build_incus_image(
+                args.alias,
+                args.out_link,
+                replace=args.replace,
+            )
         elif args.command == "update":
             return update_instance(
                 args.image,

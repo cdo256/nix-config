@@ -5,6 +5,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
@@ -137,6 +138,63 @@ class IncusdoIntegrationTests(unittest.TestCase):
             self.assertIn('"exec printf hello"', commands)
             self.assertIn("printf hello | tr a-z A-Z", commands)
             self.assertIn('"/run/current-system/sw/bin/su", "-", "cdo"', commands)
+
+    def test_build_incus_image_refuses_existing_alias(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(incusdo, "incus", return_value=mock.Mock()):
+                with self.assertRaisesRegex(RuntimeError, "existing Incus image alias"):
+                    incusdo.build_incus_image(
+                        "nix-dev",
+                        Path(directory) / "image",
+                        replace=False,
+                    )
+
+    def test_build_incus_image_imports_archives_and_reports_info(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "image"
+            output.mkdir()
+            (output / "metadata.tar.xz").write_bytes(b"metadata")
+            (output / "rootfs.tar.xz").write_bytes(b"rootfs")
+            info = mock.Mock(stdout="Fingerprint: test\n")
+
+            with (
+                mock.patch.object(
+                    incusdo,
+                    "incus",
+                    side_effect=[RuntimeError("missing"), None, info],
+                ) as incus,
+                mock.patch.object(incusdo, "run") as run,
+                mock.patch("builtins.print") as print_,
+            ):
+                incusdo.build_incus_image(
+                    "nix-dev-test",
+                    output,
+                    replace=True,
+                )
+
+            run.assert_called_once_with(
+                [
+                    "nix",
+                    "build",
+                    ".#nix-dev",
+                    "--out-link",
+                    str(output),
+                    "--no-write-lock-file",
+                ]
+            )
+            self.assertEqual(
+                incus.call_args_list[1].args,
+                (
+                    "image",
+                    "import",
+                    str(output / "metadata.tar.xz"),
+                    str(output / "rootfs.tar.xz"),
+                    "--alias",
+                    "nix-dev-test",
+                    "--reuse",
+                ),
+            )
+            print_.assert_called_once_with("Fingerprint: test\n", end="")
 
 
 if __name__ == "__main__":
