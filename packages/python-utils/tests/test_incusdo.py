@@ -1,4 +1,5 @@
 import json
+import hashlib
 import os
 import subprocess
 import sys
@@ -191,10 +192,41 @@ class IncusdoIntegrationTests(unittest.TestCase):
                     str(output / "rootfs.tar.xz"),
                     "--alias",
                     "nix-dev-test",
-                    "--reuse",
                 ),
             )
             print_.assert_called_once_with("Fingerprint: test\n", end="")
+
+    def test_build_incus_image_reuses_existing_fingerprint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "image"
+            output.mkdir()
+            metadata = output / "metadata.tar.xz"
+            rootfs = output / "rootfs.tar.xz"
+            metadata.write_bytes(b"metadata")
+            rootfs.write_bytes(b"rootfs")
+            info = mock.Mock(stdout="Fingerprint: test\n")
+
+            with (
+                mock.patch.object(
+                    incusdo,
+                    "incus",
+                    side_effect=[
+                        RuntimeError("missing"),
+                        RuntimeError("Image with same fingerprint already exists"),
+                        None,
+                        info,
+                    ],
+                ) as incus,
+                mock.patch.object(incusdo, "run"),
+                mock.patch("builtins.print"),
+            ):
+                incusdo.build_incus_image("nix-dev-test", output, replace=False)
+
+            digest = hashlib.sha256(b"metadata" + b"rootfs").hexdigest()
+            self.assertEqual(
+                incus.call_args_list[2].args,
+                ("image", "alias", "create", "nix-dev-test", digest),
+            )
 
     def test_build_incus_image_preserves_output_symlink(self):
         with tempfile.TemporaryDirectory() as directory:

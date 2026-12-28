@@ -6,6 +6,7 @@ import argparse
 import copy
 import datetime as dt
 import getpass
+import hashlib
 import json
 import os
 import shlex
@@ -118,16 +119,16 @@ def build_incus_image(alias: str, output: Path, *, replace: bool) -> int:
     # Do not resolve symlinks: Nix's --out-link commonly points at a store
     # path, but the link itself must remain outside /nix/store.
     output = Path(os.path.abspath(output.expanduser()))
+    alias_exists = True
     try:
         incus("image", "info", alias, capture=True)
     except RuntimeError:
-        pass
-    else:
-        if not replace:
-            raise RuntimeError(
-                f"Refusing to replace existing Incus image alias {alias!r}; "
-                "pass --replace to confirm"
-            )
+        alias_exists = False
+    if alias_exists and not replace:
+        raise RuntimeError(
+            f"Refusing to replace existing Incus image alias {alias!r}; "
+            "pass --replace to confirm"
+        )
 
     build_command = [
         "nix",
@@ -149,17 +150,24 @@ def build_incus_image(alias: str, output: Path, *, replace: bool) -> int:
             f"Image build did not produce {metadata} and {rootfs}"
         )
 
-    import_command = [
-        "image",
-        "import",
-        str(metadata),
-        str(rootfs),
-        "--alias",
-        alias,
-    ]
-    if replace:
-        import_command.append("--reuse")
-    incus(*import_command)
+    if alias_exists:
+        incus("image", "alias", "delete", alias)
+
+    # The old alias was deleted above. Importing without --reuse also lets us
+    # handle an identical fingerprint that is already stored under another
+    # alias.
+    import_command = ["image", "import", str(metadata), str(rootfs), "--alias", alias]
+    try:
+        incus(*import_command)
+    except RuntimeError as error:
+        if "same fingerprint already exists" not in str(error).lower():
+            raise
+        digest = hashlib.sha256()
+        for archive in (metadata, rootfs):
+            with archive.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        incus("image", "alias", "create", alias, digest.hexdigest())
     info = incus("image", "info", alias, capture=True)
     print(info.stdout, end="")
     return 0
