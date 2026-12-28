@@ -196,6 +196,30 @@ class IncusdoIntegrationTests(unittest.TestCase):
             )
             print_.assert_called_once_with("Fingerprint: test\n", end="")
 
+    def test_build_incus_image_preserves_output_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            target = directory / "previous-result"
+            target.mkdir()
+            output = directory / "results"
+            output.symlink_to(target, target_is_directory=True)
+
+            with (
+                mock.patch.object(
+                    incusdo,
+                    "incus",
+                    side_effect=[RuntimeError("missing"), None, mock.Mock(stdout="")],
+                ),
+                mock.patch.object(incusdo, "run") as run,
+            ):
+                with self.assertRaises(FileNotFoundError):
+                    incusdo.build_incus_image("nix-dev", output, replace=False)
+
+            self.assertEqual(
+                run.call_args.args[0][run.call_args.args[0].index("--out-link") + 1],
+                str(output),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

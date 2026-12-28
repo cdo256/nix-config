@@ -115,7 +115,9 @@ def enter_instance(instance: str, username: str | None = None) -> int:
 
 
 def build_incus_image(alias: str, output: Path, *, replace: bool) -> int:
-    output = output.expanduser().resolve()
+    # Do not resolve symlinks: Nix's --out-link commonly points at a store
+    # path, but the link itself must remain outside /nix/store.
+    output = Path(os.path.abspath(output.expanduser()))
     try:
         incus("image", "info", alias, capture=True)
     except RuntimeError:
