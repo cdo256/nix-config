@@ -40,12 +40,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     secrets = {
-      url = "path:/home/cdo/.local/secure/mutix";
-      #type = "github";
-      #owner = "cdo256";
-      #repo = "private";
-      #ref = "main";
-      #flake = false;
+      #url = "path:/home/cdo/.local/secure/mutix";
+      type = "github";
+      owner = "cdo256";
+      repo = "private";
+      ref = "main";
+      flake = false;
     };
     stylix = {
       type = "github";
