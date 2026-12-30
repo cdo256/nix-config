@@ -132,7 +132,7 @@ EOF
           down) x=0; y=$primary_height ;;
         esac
 
-        exec ${swaymsg} output "$active_external" pos "$x" "$y"
+        exec ${swaymsg} "output $active_external pos $x $y"
         ;;
       *)
         usage
