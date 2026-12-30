@@ -2,6 +2,7 @@
 {
   flake,
   config,
+  args,
   pkgs,
   lib,
   ...
@@ -35,6 +36,8 @@ EOF
   '';
   menu = "${defaults.launcher} -S run";
   swaymsg = "${pkgs.sway}/bin/swaymsg";
+  primaryDisplay = args.primaryDisplay or null;
+  primaryDisplayName = if primaryDisplay == null then "" else primaryDisplay;
 
   rename-workspace = writeShellScriptBin "rename-workspace" ''
     name=''$(${defaults.launcher} -d </dev/null)
@@ -44,6 +47,106 @@ EOF
   change-workspace = writeShellScriptBin "change-workspace" ''
     workspace=''$(${swaymsg} -t get_workspaces | ${pkgs.jq}/bin/jq '.[].name' | ${pkgs.coreutils}/bin/tr -d '"' | ${defaults.launcher} -d)
     ${swaymsg} workspace ''${workspace}
+  '';
+
+  swaymon = writeShellScriptBin "swaymon" ''
+    set -eu
+    primary_display="${primaryDisplayName}"
+
+    usage() {
+      printf '%s\n' \
+        'usage: swaymon external {right|left|up|down|enable|disable|dup}' >&2
+      exit 2
+    }
+
+    outputs="$(${swaymsg} -t get_outputs)"
+    active_external="$(${pkgs.jq}/bin/jq -r --arg primary "$primary_display" '
+      first(.[] | select(.active and .name != $primary) | .name) // empty
+    ' <<< "$outputs")"
+    any_external="$(${pkgs.jq}/bin/jq -r --arg primary "$primary_display" '
+      first(.[] | select(.active and .name != $primary) | .name)
+      // first(.[] | select(.name != $primary) | .name)
+      // empty
+    ' <<< "$outputs")"
+    state_file="''${XDG_RUNTIME_DIR:-/tmp}/swaymon-duplicate-workspaces"
+
+    move_workspaces() {
+      target=$1
+      while IFS= read -r workspace; do
+        [ -n "$workspace" ] || continue
+        ${swaymsg} workspace "$workspace"
+        ${swaymsg} move workspace to output "$target"
+      done < "$state_file"
+    }
+
+    [ ''${1:-} = external ] || usage
+    action=''${2:-}
+
+    case "$action" in
+      enable|disable)
+        [ -n "$any_external" ] || {
+          printf '%s\n' 'No external output found.' >&2
+          exit 1
+        }
+        exec ${swaymsg} output "$any_external" "$action"
+        ;;
+      dup)
+        if ${pkgs.procps}/bin/pgrep -x wl-mirror >/dev/null; then
+          ${pkgs.procps}/bin/pkill -x wl-mirror
+          if [ -f "$state_file" ]; then
+            move_workspaces "$any_external"
+            ${pkgs.coreutils}/bin/rm -f "$state_file"
+          fi
+          exec ${swaymsg} focus output "$primary_display"
+        fi
+        [ -n "$active_external" ] || {
+          printf '%s\n' 'No active external output found.' >&2
+          exit 1
+        }
+        ${pkgs.jq}/bin/jq -r --arg output "$active_external" \
+          '.[] | select(.output == $output) | .name' \
+          <<< "$(${swaymsg} -t get_workspaces)" > "$state_file"
+        move_workspaces "$primary_display"
+        ${pkgs.coreutils}/bin/nohup ${pkgs.wl-mirror}/bin/wl-mirror \
+          --fullscreen-output "$active_external" "$primary_display" >/dev/null 2>&1 &
+        ${pkgs.coreutils}/bin/sleep 0.2
+        exec ${swaymsg} focus output "$primary_display"
+        ;;
+      right|left|up|down)
+        [ -n "$active_external" ] || {
+          printf '%s\n' 'No active external output found.' >&2
+          exit 1
+        }
+        read -r primary_width primary_height external_width external_height <<< "$(${pkgs.jq}/bin/jq -r --arg primary "$primary_display" --arg external "$active_external" '
+          (first(.[] | select(.name == $primary) | .rect) // {}) as $primary_rect
+          | (first(.[] | select(.name == $external) | .rect) // {}) as $external_rect
+          | [$primary_rect.width, $primary_rect.height, $external_rect.width, $external_rect.height]
+          | @tsv
+        ' <<< "$outputs")"
+
+        ${swaymsg} output "$primary_display" pos 0 0
+        case "$action" in
+          right) x=$primary_width; y=0 ;;
+          left) x=$((0 - external_width)); y=0 ;;
+          up) x=0; y=$((0 - external_height)) ;;
+          down) x=0; y=$primary_height ;;
+        esac
+
+        exec ${swaymsg} output "$active_external" pos "$x" "$y"
+        ;;
+      *)
+        usage
+        ;;
+    esac
+  '';
+  toggle-local-display = pkgs.writeShellScript "toggle-local-display" ''
+    primary_display="${primaryDisplayName}"
+    if ${swaymsg} -t get_outputs | ${pkgs.jq}/bin/jq -e --arg primary "$primary_display" \
+      '.[] | select(.name == $primary) | .active' >/dev/null; then
+      ${swaymsg} output "$primary_display" disable
+    else
+      ${swaymsg} output "$primary_display" enable
+    fi
   '';
 
   mergeAttrs = foldl' (a: b: a // b) { };
@@ -124,8 +227,8 @@ in
     Service = {
       Type = "simple";
       ExecStart = batsignal;
-    };
   };
+};
 
   programs.swaylock = {
     enable = true;
@@ -258,5 +361,13 @@ in
         };
 
     };
+  };
+}
+// lib.mkIf (primaryDisplay != null) {
+  home.packages = [ swaymon ];
+
+  wayland.windowManager.sway.config.keybindings = {
+    "Mod4+Ctrl+m" = "exec ${swaymon}/bin/swaymon external dup";
+    "Mod4+Ctrl+d" = "exec ${toggle-local-display}";
   };
 }
