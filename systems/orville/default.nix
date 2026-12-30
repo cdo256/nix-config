@@ -11,6 +11,7 @@
     owner = "cdo";
     users = [ "cdo" ];
     graphical = true;
+    primaryDisplay = "eDP-1";
     packages.system = [
       "base.nix"
       "system.nix"
@@ -67,7 +68,6 @@
     ];
     modules.home = [
       ./home/hyprland.nix
-      ./home/sway.nix
       ./home/waybar.nix
     ];
   };
