@@ -14,6 +14,7 @@ host:
   packages,
   hostname,
   container ? false,
+  primaryDisplay ? null,
   graphical ? (!container && (type == "laptop" || type == "desktop")),
   args ? { },
   ...
@@ -40,6 +41,7 @@ withSystem arch (
             packages
             graphical
             container
+            primaryDisplay
             modules
             ;
         };

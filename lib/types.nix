@@ -7,6 +7,7 @@ let
   inherit (types)
     bool
     str
+    nullOr
     path
     oneOf
     attrs
@@ -65,6 +66,11 @@ rec {
         type = bool;
         default = !config.container && (config.type == "laptop" || config.type == "desktop");
         description = "Does this machine have a graphical display output?";
+      };
+      primaryDisplay = mkOption {
+        type = nullOr str;
+        default = null;
+        description = "The primary display output name for laptop-specific configuration.";
       };
       packages = {
         home = mkOption {

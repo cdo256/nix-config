@@ -8,6 +8,7 @@
   username,
   manifests,
   container ? (args.container or false),
+  primaryDisplay ? null,
   graphical ? (!container && (args.graphical or true)),
   variant ? (args.variant or "default"),
   userModule ? null,
@@ -25,7 +26,7 @@ withSystem arch (
     extraSpecialArgs = {
       inherit inputs;
       args = args // {
-        inherit arch container graphical variant;
+        inherit arch container graphical primaryDisplay variant;
       };
       flake = self;
       flake' = self';
